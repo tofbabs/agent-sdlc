@@ -202,4 +202,20 @@ out=$(get "$P" wave.stall_thresholds); rc=$?
 check "zero: exits 2" "$rc" "2"
 check "zero: message" "$(cat "$TMP/err")" "config: wave.stall_thresholds.revise: must be an integer >= 1 (hours)"
 
+echo "debt"
+P=$(proj debtdef)
+check "no file: debt store defaults to repo" "$(get "$P" debt.store)" "repo"
+check "no file: debt labels default" "$(get "$P" debt.label) $(get "$P" debt.priority_label)" "type:tech-debt priority:P3"
+P=$(proj debtgh); echo '{"debt":{"store":"github","epic":42,"repo":"o/r"}}' > "$(cfg "$P")"
+check "github store with an epic reads back" "$(get "$P" debt)" '{"store":"github","epic":42,"repo":"o/r","label":"type:tech-debt","priority_label":"priority:P3"}'
+for case in 'noepic|{"store":"github"}|debt.epic: is required when debt.store is github' \
+            'store|{"store":"jira"}|debt.store: must be one of repo, github' \
+            'repo|{"store":"github","epic":1,"repo":"nope"}|debt.repo: must be owner/name'; do
+  IFS='|' read -r n body msg <<< "$case"
+  P=$(proj "debtbad$n"); printf '{"debt":%s}' "$body" > "$(cfg "$P")"
+  out=$(get "$P" debt.store); rc=$?
+  check "debt $n: exits 2" "$rc" "2"
+  check "debt $n: message" "$(cat "$TMP/err")" "config: $msg"
+done
+
 exit $fail

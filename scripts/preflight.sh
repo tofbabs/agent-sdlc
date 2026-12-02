@@ -134,6 +134,11 @@ if command -v node >/dev/null 2>&1; then
   else
     bad "config tests failed — run scripts/config.test.sh to see which check broke"
   fi
+  if "$ROOT/scripts/debt.test.sh" >/dev/null 2>&1; then
+    ok "debt store: raise, follow-up and promote land where the store says"
+  else
+    bad "debt tests failed — run scripts/debt.test.sh to see which check broke"
+  fi
 else
   note "node not found — skipping config tests"
 fi

@@ -42,7 +42,7 @@ Each `OPEN` `ARCH-<n>`:
 
 ```
 Agent(subagent_type: "agentic-sdlc:architect", prompt: "Resolve ARCH-<n>. Read the codebase first;
-consistency beats cleverness. DECIDE. ADR only for one-way doors; else resolve inline in the epic file. Shortcuts go under ## Debt there.")
+consistency beats cleverness. DECIDE. ADR only for one-way doors; else resolve inline in the epic file. Shortcuts: reference/debt.md.")
 ```
 
 

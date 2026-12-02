@@ -13,7 +13,7 @@ tool-call round trip, and a deliberate run must not pay for a lane it never take
 
 Direct requirements, one observable check per task, decide-and-log instead of
 stop-and-handoff, only the tests that would catch an expensive bug — and every
-shortcut on one line in `docs/TOOLING-DEBT.md`.
+shortcut recorded (`reference/debt.md`).
 
 It is the right lane for prototypes, spikes, internal tools, and anything you would
 be content to rewrite. It is the wrong lane for a persisted data model, a contract
@@ -88,9 +88,9 @@ architect invocation:
 ```
 Agent(subagent_type: "agentic-sdlc:architect", prompt: "Resolve every `⚠ one-way`
 tag in backlog/FAST-<n>.md. Read the codebase first. DECIDE — one paragraph each,
-written in place. ADR only if genuinely irreversible. Log any deliberate shortcut
-as a `### <title>` row under `## Debt` at the end of backlog/FAST-<n>.md — NOT in
-docs/TOOLING-DEBT.md, which /build ledgers on the branch.")
+written in place. ADR only if genuinely irreversible. Record any deliberate shortcut
+per reference/debt.md: store repo → a `### <title>` row under `## Debt` at the end
+of backlog/FAST-<n>.md, which /build ledgers on the branch; store github → debt.mjs now.")
 ```
 
 No tags → **no architect invocation at all.** That is the expected case. If the
@@ -206,7 +206,8 @@ Before the report, run `mode-select.mjs lane-check --deferred-one-way <n>
 
 ### 5. Record the run in the ledger
 
-One line, so a reader of `docs/TOOLING-DEBT.md` knows why the rows are there:
+`debt.store` repo only (github mode skips this step). One line, so a reader of
+`docs/TOOLING-DEBT.md` knows why the rows are there:
 
 ```markdown
 _Run: FAST-<n>, <date>, tasks T<n>-1..T<n>-<k> — built in fast mode._

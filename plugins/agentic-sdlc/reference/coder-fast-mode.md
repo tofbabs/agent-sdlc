@@ -123,8 +123,9 @@ never idles the rest of the run.
 
 Fast mode is a debt generator by design. The speed is fine; the silence is not.
 
-Append one row per shortcut to the `## Fast-mode shortcuts` table in
-`docs/TOOLING-DEBT.md`:
+With `debt.store` github, triage and record each shortcut per `reference/debt.md`
+(most fast-mode shortcuts are FOLLOW-UPs). With repo, append one row per shortcut
+to the `## Fast-mode shortcuts` table in `docs/TOOLING-DEBT.md`:
 
 ```markdown
 | no test on the retry path | a test per branch | first retry bug in prod | T1-3 |

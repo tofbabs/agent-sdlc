@@ -99,8 +99,8 @@ For each wave (stories whose depends_on have all LANDED on feat/EPIC-<n>):
      SOLO → Agent(subagent_type: "agentic-sdlc:coder", prompt: "MODE: SOLO.
             Implement <STORY-ID> in <worktree>, on branch feat/STORY-<id>. Match
             existing patterns. Block to the architect if you hit an unanticipated
-            tooling or pattern decision — do not guess. Log deliberate shortcuts
-            to docs/TOOLING-DEBT.md. Commit; do NOT open a PR — this is an epic
+            tooling or pattern decision — do not guess. Record shortcuts per
+            reference/debt.md. Commit; do NOT open a PR — this is an epic
             wave. Report the story title and every release-please package scope
             you touched.")
 

@@ -32,7 +32,7 @@ Then read, yourself:
   heading, Read from that offset. Reading the whole epic file is what every
   coder in an epic already pays for once; you should not pay for it again.
 - `docs/adr/` — **ACCEPTED ADRs are binding.**
-- `docs/TOOLING-DEBT.md` — a shortcut logged here is a decision, not a finding.
+- Known debt (`debt.mjs list`, `reference/debt.md`) — a recorded shortcut is a decision, not a finding.
 - The surrounding code, not just the diff.
 
 **Do not open `CLAUDE.md`** — Claude Code already injects it into your context
@@ -77,8 +77,8 @@ before your first turn.
 - Scope creep beyond the story.
 - Undocumented shortcuts: if the PR takes a quick path a mature codebase
   wouldn't (no retries, thin validation, hardcoded config) and it is **not**
-  logged in `docs/TOOLING-DEBT.md`, request the log entry — the shortcut
-  itself may be fine, the missing ledger entry is not.
+  recorded (`reference/debt.md`), request the record — the shortcut
+  itself may be fine, the missing record is not.
 
 **Severity:**
 

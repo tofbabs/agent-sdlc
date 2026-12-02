@@ -18,7 +18,7 @@ ambiguity goes to the architect as a handoff, not to a bigger model.
 
 - The brief
 - `docs/adr/` — **ACCEPTED ADRs are binding.** Stories may not contradict them.
-- `docs/TOOLING-DEBT.md` — known gaps, so you don't re-raise them
+- Known debt (`node ${CLAUDE_PLUGIN_ROOT}/scripts/debt.mjs list`) — don't re-raise it
 - The existing codebase
 
 **Do not open `CLAUDE.md`** — Claude Code already injects it into your context.

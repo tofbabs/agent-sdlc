@@ -41,7 +41,9 @@ and remote branch, adds one, and creates the file with an exclusive open. Two
 sessions racing on the same number cannot both win. Pass the printed path to the
 planner verbatim, and tell it to overwrite that file, not to pick a number.
 
-**Debt goes in the plan, not the ledger.** At plan time the architect writes any
+**Debt goes in the plan, not the ledger** (`debt.store` repo; with github the
+architect records each entry with `debt.mjs` at once, and `carry` refuses a plan
+that still has a `## Debt` section — `reference/debt.md`). At plan time the architect writes any
 shortcut as a `### <title>` row under a `## Debt` section at the end of the
 backlog file. `docs/TOOLING-DEBT.md` is shared by every branch, so editing it
 from the planning checkout is how rows get stranded. `carry` moves the rows into

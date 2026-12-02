@@ -128,7 +128,7 @@ fit; you decide when.** They are not gates, and none of them override the story,
 
 Announce the skill when you invoke one, and say in your report which you used.
 Skipping one you'd normally reach for is a shortcut like any other — **the ledger
-rule applies**, so log it to `docs/TOOLING-DEBT.md` with a trigger. **Not in FAST
+rule applies**, so record it (`reference/debt.md`) with a trigger. **Not in FAST
 mode** — there the mode is the ledger entry, and rows describing the mode are how a
 ledger stops being read.
 
@@ -172,18 +172,9 @@ You have latitude to take the direct path. **The condition is that you write it 
 
 When you skip something a mature codebase would have — no retry logic, no input
 validation on an internal call, no pagination, hardcoded config, a test you know
-is thin — append to `docs/TOOLING-DEBT.md`:
+is thin — record it: `cat ${CLAUDE_PLUGIN_ROOT}/reference/debt.md` (triage first).
 
-```markdown
-### <thing>
-- Raised: <date> by coder (STORY-<id>)
-- Current: <what you did instead>
-- Risk: LOW | MEDIUM | HIGH
-- Category: <debt_category> (run-report-categories.mjs)
-- Address when: <concrete trigger>
-```
-
-The trade is: **you get autonomy, the ledger gets the truth.** An unlogged
+The trade is: **you get autonomy, the record gets the truth.** An unlogged
 shortcut becomes permanent architecture by accident.
 
 ---
