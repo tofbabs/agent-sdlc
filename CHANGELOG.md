@@ -2,6 +2,23 @@
 
 Each entry says what a consuming project must do. Usually nothing.
 
+## [0.2.14](https://github.com/tofbabs/agent-sdlc/compare/v0.2.13...v0.2.14) (2026-12-02)
+
+
+### Features
+
+* debt store setting — triage tooling debt into GitHub Issues or follow-ups ([#67](https://github.com/tofbabs/agent-sdlc/issues/67)) ([9e563e7](https://github.com/tofbabs/agent-sdlc/commit/9e563e781a86393ae5d59a8f9ac851e308afdab9))
+* wave core part 1 — brief Issues, selection, /wave start and status [EPIC-11] ([#58](https://github.com/tofbabs/agent-sdlc/issues/58)) ([f50f466](https://github.com/tofbabs/agent-sdlc/commit/f50f4661d5409f4a212f866b99b67029a8249172))
+* wave core part 2 — phase lock, classifier, /wave tick [EPIC-12] ([#60](https://github.com/tofbabs/agent-sdlc/issues/60)) ([411f087](https://github.com/tofbabs/agent-sdlc/commit/411f0873a874187e07069757f5657b65b68a445f))
+
+
+### Documentation
+
+* brief for reviewing PRs against the brief's intent ([#62](https://github.com/tofbabs/agent-sdlc/issues/62)) ([341185f](https://github.com/tofbabs/agent-sdlc/commit/341185fe8f47a3e1a02dbdf7634a28fd00d38bf5))
+* **briefs:** briefs and plans live in the brief Issue under the github store ([#65](https://github.com/tofbabs/agent-sdlc/issues/65)) ([1d900ff](https://github.com/tofbabs/agent-sdlc/commit/1d900ff691ff7c1edc6487449430a6879bc34261))
+* plan wave core parts 3–4 from the proven wave skill (EPIC-13, EPIC-14) ([#61](https://github.com/tofbabs/agent-sdlc/issues/61)) ([9b5e391](https://github.com/tofbabs/agent-sdlc/commit/9b5e3917dcb178ebde3f065d22c493216cac4af1))
+* **waves:** land wave-sync briefs 04–08 and fold amendments into 02, 03, EPIC-13, EPIC-14 ([#66](https://github.com/tofbabs/agent-sdlc/issues/66)) ([c58f0f1](https://github.com/tofbabs/agent-sdlc/commit/c58f0f1944e244f7e484a20216277d8a088c4ed1))
+
 ## [0.2.13](https://github.com/tofbabs/agent-sdlc/compare/v0.2.12...v0.2.13) (2026-10-12)
 
 
