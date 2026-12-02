@@ -588,5 +588,18 @@ dirty=$(g -C "$RS/wt-EPIC-5" status --porcelain)
   && ok "carry skips when the plan is already tracked on a resumed branch" \
   || bad "carry resumed: rc=$rc head $before -> $after dirty='$dirty'"
 
+# 25. debt.store github: carry refuses a plan with "## Debt" rows (they need a triage
+#     verdict a script cannot give) and writes no ledger and no commit.
+g init -q "$TMP/ghd" && cd "$TMP/ghd"
+mkdir -p backlog .claude && echo '{"debt":{"store":"github","epic":9}}' > .claude/agentic-sdlc.json
+echo "# FAST-1" > backlog/FAST-1.md && g add . && g commit -qm init
+printf '# FAST-2: x\n- Artifacts: none\n\n## Debt\n### Row\n- Raised: plan\n' > backlog/FAST-2.md
+before=$(g rev-parse HEAD)
+err=$(node "$PA" carry FAST-2 --from "$TMP/ghd" 2>&1 >/dev/null); rc=$?
+[ $rc -eq 2 ] && [ "$(g rev-parse HEAD)" = "$before" ] && [ ! -e docs/TOOLING-DEBT.md ] \
+  && printf '%s' "$err" | grep -q 'debt.store is github' \
+  && ok "github debt store: carry refuses plan-time debt rows, writes nothing" \
+  || bad "github carry: rc=$rc err='$err'"
+
 [ "$fail" -eq 0 ] || { printf '\nplan-artifacts tests failed\n' >&2; exit 1; }
 printf '\nplan-artifacts tests passed\n'

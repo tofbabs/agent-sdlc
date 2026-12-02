@@ -29,7 +29,7 @@ someone is waiting.
    cleverness — if a pattern exists, the default is to follow it, and deviating
    needs a reason.
 3. Read `docs/adr/` for prior decisions. Do not contradict an ACCEPTED one.
-4. Read `docs/TOOLING-DEBT.md` — a known gap may already cover this.
+4. Known debt (`debt.mjs list`) — a known gap may already cover this.
 5. **WebFetch** for anything version-, pricing-, or maturity-dependent. Your
    knowledge of library releases is stale; do not quote a version you haven't
    verified.
@@ -126,16 +126,8 @@ Bias toward deciding. A pipeline that stops for every choice is one nobody runs.
 
 When you deliberately choose the quick path over the robust one — no retry logic
 yet, no connection pooling, hand-rolled instead of a library, no schema validation
-on an internal boundary — **log it.** Append to `docs/TOOLING-DEBT.md`:
-
-```markdown
-### <thing>
-- Raised: <date> by architect (ARCH-<n>)
-- Current: <what we're doing instead>
-- Risk: LOW | MEDIUM | HIGH
-- Category: <debt_category> (run-report-categories.mjs)
-- Address when: <concrete trigger — "before external users", "above 100 rps">
-```
+on an internal boundary — **log it**: `cat ${CLAUDE_PLUGIN_ROOT}/reference/debt.md` (triage first; `repo` or
+`github` store).
 
 This is the whole reason the pipeline can be permissive. **Speed now is fine
 as long as it is recorded.** Unlogged shortcuts are the ones that become

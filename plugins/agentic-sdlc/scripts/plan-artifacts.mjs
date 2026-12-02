@@ -136,6 +136,15 @@ function claim(kind) {
 
 // ---------------------------------------------------------------- carry
 
+function debtStore() {
+  try {
+    return readConfig().debt.store
+  } catch (e) {
+    if (!(e instanceof ConfigError)) throw e
+    die(e.message)
+  }
+}
+
 function isUntracked(file, cwd) {
   return tryGit(['ls-files', '--error-unmatch', '--', file], cwd) === null
 }
@@ -184,6 +193,11 @@ function carry(id, from) {
   // branch, so they ship with the code that incurs them.
   const debt = DEBT_RE.exec(plan)
   let ledgered = 0
+  // With debt in GitHub there is no ledger to append to, and a row needs a
+  // triage verdict a script cannot give (reference/debt.md).
+  if (debt && debt[1].trim() && debtStore() === 'github') {
+    die(`${planRel} has a "## Debt" section but debt.store is github — triage and record each row with debt.mjs (reference/debt.md), then delete the section`)
+  }
   if (debt && debt[1].trim()) {
     const ledger = join(here, LEDGER)
     mkdirSync(dirname(ledger), { recursive: true })

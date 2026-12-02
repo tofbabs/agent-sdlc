@@ -61,7 +61,7 @@ it, and stop. Naming, layout, local precedent → yours; decide.
   you can't flatter your own code with tests you don't write.
 - Never contradict an ACCEPTED ADR (`docs/adr/`) — stop and report the conflict.
 - Stay in scope. Match the surrounding code.
-- A shortcut a mature codebase wouldn't take → one row in `docs/TOOLING-DEBT.md`
-  (thing, raised by, current, risk, address-when).
+- A shortcut a mature codebase wouldn't take → record it per
+  `reference/debt.md` (triage first).
 - **Comments say why, never what.** No narration, restated names or story IDs.
 - Never push, never open a PR — the orchestrator does that.

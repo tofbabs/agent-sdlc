@@ -208,6 +208,18 @@ before `/review` reports "needs a human" and stops. Invalid JSON, a wrong type
 or a `schema` other than 1 stops the command; an unknown key is warned about
 and ignored. The `telemetry` key below shares this file.
 
+`debt` picks where a deliberate shortcut is recorded (`reference/debt.md`).
+`store` is `repo` (default: rows in `docs/TOOLING-DEBT.md`) or `github`.
+`github` needs `epic`, the Issue that debt Issues become sub-issues of. Optional
+keys are `repo` (`owner/name`, when the git remote doesn't resolve to it),
+`label` (default `type:tech-debt`) and `priority_label` (default `priority:P3`).
+In `github` mode the agents triage every shortcut. A RAISE becomes a debt
+Issue. A FOLLOW-UP becomes a comment on the Issue or PR it came from, and stays
+there until a human approves promoting it (`debt.mjs promote --comment <id>`).
+There is no ledger file.
+
+    {"debt": {"store": "github", "epic": 2182, "repo": "acme/app"}}
+
 ```bash
 config.mjs get plan.epic        # prints the effective values, defaults merged in
 config.mjs get review.round_cap # prints 3 unless the file overrides it

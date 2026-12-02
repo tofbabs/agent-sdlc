@@ -17,6 +17,9 @@ export const DEFAULTS = {
     // and an unreviewed head waits on the reviewer.
     stall_thresholds: { 'awaiting-merge': 24, ci: 2, revise: 3 },
   },
+  // Where a deliberate shortcut is recorded (reference/debt.md). `repo` is the
+  // ledger file; `github` triages each one into a debt Issue or a follow-up.
+  debt: { store: 'repo', epic: null, repo: null, label: 'type:tech-debt', priority_label: 'priority:P3' },
   plan: {
     epic: {
       points: { S: 3, M: 5, L: 15 },
@@ -83,10 +86,36 @@ function validateWave(wave) {
   }
 }
 
+const STORES = ['repo', 'github'];
+const REPO_RE = /^[\w.-]+\/[\w.-]+$/;
+
+function validateDebt(debt) {
+  if (debt === undefined) return;
+  if (!isObj(debt)) throw new ConfigError('debt', 'must be an object');
+  if (debt.store !== undefined && !STORES.includes(debt.store)) {
+    throw new ConfigError('debt.store', `must be one of ${STORES.join(', ')}`);
+  }
+  if (debt.epic !== undefined && debt.epic !== null && !isInt(debt.epic)) {
+    throw new ConfigError('debt.epic', 'must be an Issue number');
+  }
+  if (debt.store === 'github' && !isInt(debt.epic)) {
+    throw new ConfigError('debt.epic', 'is required when debt.store is github');
+  }
+  if (debt.repo !== undefined && debt.repo !== null && !(typeof debt.repo === 'string' && REPO_RE.test(debt.repo))) {
+    throw new ConfigError('debt.repo', 'must be owner/name');
+  }
+  for (const k of ['label', 'priority_label']) {
+    if (debt[k] !== undefined && !(typeof debt[k] === 'string' && debt[k].trim())) {
+      throw new ConfigError(`debt.${k}`, 'must be a non-empty string');
+    }
+  }
+}
+
 function validateShape(raw) {
   if (raw.schema !== undefined && raw.schema !== 1) throw new ConfigError('schema', 'must be 1');
   validateReview(raw.review);
   validateWave(raw.wave);
+  validateDebt(raw.debt);
   if (raw.plan === undefined) return;
   if (!isObj(raw.plan)) throw new ConfigError('plan', 'must be an object');
   const epic = raw.plan.epic;
@@ -150,6 +179,7 @@ const KNOWN = {
   schema: true,
   telemetry: true,
   review: { round_cap: true },
+  debt: { store: true, epic: true, repo: true, label: true, priority_label: true },
   wave: { priority_labels: true, lock_timeouts: { plan: true, build: true }, stall_thresholds: { 'awaiting-merge': true, ci: true, revise: true } },
   plan: { epic: { points: { S: true, M: true, L: true }, cap: true, max_lines: true, stories_by_line: true, anchors: { S: { lines: true, files: true }, M: { lines: true, files: true }, L: { lines: true, files: true } } } },
 };

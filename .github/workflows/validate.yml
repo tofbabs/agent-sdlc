@@ -95,6 +95,9 @@ jobs:
       - name: config reader and writer
         run: ./scripts/config.test.sh
 
+      - name: debt store
+        run: ./scripts/debt.test.sh
+
       # The consent answer gates every export; the wiring check keeps the
       # protocol reachable from plan and build.
       - name: consent store and wiring
