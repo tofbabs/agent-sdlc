@@ -16,7 +16,22 @@ export const DEFAULTS = {
     // Revise is a bot loop that should finish fast; a merge waits on a human,
     // and an unreviewed head waits on the reviewer.
     stall_thresholds: { 'awaiting-merge': 24, ci: 2, revise: 3 },
+    // Repo facts the wave, phase and pr-ready protocols read (reference/wave.md
+    // "Repo facts"). Null means "not configured": the protocol falls back to the
+    // project's own agent instructions, or skips the step that needs it.
+    base: 'main',
+    install: null,
+    gate: null,
+    test_paths: ['tests/', 'test/', '**/e2e/', '**/__tests__/', '**/*.test.*', '**/*.spec.*'],
+    budget_units: 32,
+    ops_label: 'type:ops',
+    migrations: { dir: null, pattern: '^(\\d+)_' },
+    human_critical: [],
+    pr: { skill: null, security_agent: null, security_labels: ['security', 'auth'], test_gatekeeper: null },
+    autopilot: { flag_var: 'WAVE_AUTOPILOT', reviewer_login_var: 'WAVE_REVIEWER_LOGIN', merge_token_secret: 'RELEASE_PLEASE_TOKEN' },
   },
+  // The cloud environment `/agentic-sdlc:routines install` creates routines in.
+  routines: { environment_id: null },
   // Where a deliberate shortcut is recorded (reference/debt.md). `repo` is the
   // ledger file; `github` triages each one into a debt Issue or a follow-up.
   debt: { store: 'repo', epic: null, repo: null, label: 'type:tech-debt', priority_label: 'priority:P3' },
@@ -77,13 +92,59 @@ function validateWave(wave) {
     }
   }
   const st = wave.stall_thresholds;
-  if (st === undefined) return;
-  if (!isObj(st)) throw new ConfigError('wave.stall_thresholds', 'must be an object');
-  for (const phase of ['awaiting-merge', 'ci', 'revise']) {
-    if (st[phase] !== undefined && !isInt(st[phase])) {
-      throw new ConfigError(`wave.stall_thresholds.${phase}`, 'must be an integer >= 1 (hours)');
+  if (st !== undefined) {
+    if (!isObj(st)) throw new ConfigError('wave.stall_thresholds', 'must be an object');
+    for (const phase of ['awaiting-merge', 'ci', 'revise']) {
+      if (st[phase] !== undefined && !isInt(st[phase])) {
+        throw new ConfigError(`wave.stall_thresholds.${phase}`, 'must be an integer >= 1 (hours)');
+      }
     }
   }
+  validateRepoFacts(wave);
+}
+
+const isStr = (v) => typeof v === 'string' && v.trim() !== '';
+const isStrList = (v) => Array.isArray(v) && v.every(isStr);
+const want = (key, v, ok, problem) => {
+  if (v !== undefined && !ok(v)) throw new ConfigError(key, problem);
+};
+const orNull = (ok) => (v) => v === null || ok(v);
+
+function validateRepoFacts(wave) {
+  want('wave.base', wave.base, isStr, 'must be a branch name');
+  for (const k of ['install', 'gate', 'ops_label']) want(`wave.${k}`, wave[k], orNull(isStr), 'must be a non-empty string or null');
+  want('wave.test_paths', wave.test_paths, isStrList, 'must be a list of path globs');
+  want('wave.budget_units', wave.budget_units, isInt, 'must be an integer >= 1');
+  want('wave.human_critical', wave.human_critical, isStrList, 'must be a list of strings');
+  const m = wave.migrations;
+  if (m !== undefined) {
+    if (!isObj(m)) throw new ConfigError('wave.migrations', 'must be an object');
+    want('wave.migrations.dir', m.dir, orNull(isStr), 'must be a directory or null');
+    want('wave.migrations.pattern', m.pattern, (v) => {
+      if (!isStr(v)) return false;
+      // An empty alternative always matches, so the match length counts the groups.
+      try { return new RegExp(`${v}|`).exec('').length === 2; } catch { return false; }
+    }, 'must be a regular expression with one capture group for the number');
+  }
+  const pr = wave.pr;
+  if (pr !== undefined) {
+    if (!isObj(pr)) throw new ConfigError('wave.pr', 'must be an object');
+    for (const k of ['skill', 'security_agent', 'test_gatekeeper']) want(`wave.pr.${k}`, pr[k], orNull(isStr), 'must be a name or null');
+    want('wave.pr.security_labels', pr.security_labels, isStrList, 'must be a list of labels');
+  }
+  const ap = wave.autopilot;
+  if (ap !== undefined) {
+    if (!isObj(ap)) throw new ConfigError('wave.autopilot', 'must be an object');
+    for (const k of ['flag_var', 'reviewer_login_var', 'merge_token_secret']) {
+      want(`wave.autopilot.${k}`, ap[k], (v) => isStr(v) && /^[A-Za-z_][A-Za-z0-9_]*$/.test(v), 'must be a variable or secret name');
+    }
+  }
+}
+
+function validateRoutines(r) {
+  if (r === undefined) return;
+  if (!isObj(r)) throw new ConfigError('routines', 'must be an object');
+  want('routines.environment_id', r.environment_id, orNull(isStr), 'must be an environment id or null');
 }
 
 const STORES = ['repo', 'github'];
@@ -116,6 +177,7 @@ function validateShape(raw) {
   validateReview(raw.review);
   validateWave(raw.wave);
   validateDebt(raw.debt);
+  validateRoutines(raw.routines);
   if (raw.plan === undefined) return;
   if (!isObj(raw.plan)) throw new ConfigError('plan', 'must be an object');
   const epic = raw.plan.epic;
@@ -180,7 +242,22 @@ const KNOWN = {
   telemetry: true,
   review: { round_cap: true },
   debt: { store: true, epic: true, repo: true, label: true, priority_label: true },
-  wave: { priority_labels: true, lock_timeouts: { plan: true, build: true }, stall_thresholds: { 'awaiting-merge': true, ci: true, revise: true } },
+  wave: {
+    priority_labels: true,
+    lock_timeouts: { plan: true, build: true },
+    stall_thresholds: { 'awaiting-merge': true, ci: true, revise: true },
+    base: true,
+    install: true,
+    gate: true,
+    test_paths: true,
+    budget_units: true,
+    ops_label: true,
+    migrations: { dir: true, pattern: true },
+    human_critical: true,
+    pr: { skill: true, security_agent: true, security_labels: true, test_gatekeeper: true },
+    autopilot: { flag_var: true, reviewer_login_var: true, merge_token_secret: true },
+  },
+  routines: { environment_id: true },
   plan: { epic: { points: { S: true, M: true, L: true }, cap: true, max_lines: true, stories_by_line: true, anchors: { S: { lines: true, files: true }, M: { lines: true, files: true }, L: { lines: true, files: true } } } },
 };
 

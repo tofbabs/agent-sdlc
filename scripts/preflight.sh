@@ -134,6 +134,11 @@ if command -v node >/dev/null 2>&1; then
   else
     bad "config tests failed — run scripts/config.test.sh to see which check broke"
   fi
+  if "$ROOT/scripts/wave-autopilot.test.sh" >/dev/null 2>&1; then
+    ok "wave autopilot merges only what the round, CI and base allow"
+  else
+    bad "wave-autopilot tests failed — run scripts/wave-autopilot.test.sh to see which merge rule broke"
+  fi
   if "$ROOT/scripts/debt.test.sh" >/dev/null 2>&1; then
     ok "debt store: raise, follow-up and promote land where the store says"
   else
