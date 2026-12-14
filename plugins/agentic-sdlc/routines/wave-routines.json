@@ -1,0 +1,67 @@
+{
+  "note": "Manifest for /agentic-sdlc:routines install (reference/routines.md). Each routine is created as '<repo> wave: <role>' in routines.environment_id. A cron is only the backstop: the hooks fire the routine first. Each hook is one webhook trigger; a filter cannot span event kinds, so one kind per hook. {{base}} is wave.base.",
+  "tools": ["Bash", "Read", "Glob", "Grep", "Agent", "Skill", "Write", "Edit"],
+  "routines": [
+    {
+      "role": "tick",
+      "prompt": "wave-tick-prompt.md",
+      "cron": "17 * * * *",
+      "model": "claude-sonnet-5-5",
+      "enabled": true,
+      "hooks": [
+        { "events": ["pull_request.closed"], "filter": [{ "field": "pr.base_branch", "op": "FILTER_OP_EQ", "values": ["{{base}}"] }] },
+        { "events": ["pull_request_review.submitted"] }
+      ]
+    },
+    {
+      "role": "plan/build worker",
+      "prompt": "wave-phase-prompt.md",
+      "cron": "37 * * * *",
+      "model": "claude-sonnet-5-5",
+      "enabled": true,
+      "hooks": [
+        { "events": ["issues.labeled"], "filter": [{ "field": "issue.labels", "op": "FILTER_OP_IN", "values": ["phase:plan", "phase:build"] }] }
+      ]
+    },
+    {
+      "role": "start",
+      "prompt": "wave-start-prompt.md",
+      "cron": "0 6 * * *",
+      "model": "claude-opus-5-5",
+      "enabled": false,
+      "hooks": []
+    },
+    {
+      "role": "pr review",
+      "prompt": "wave-review-prompt.md",
+      "cron": "47 * * * *",
+      "model": "claude-opus-5-5",
+      "enabled": true,
+      "extra_tools": ["Monitor"],
+      "hooks": [
+        { "events": ["pull_request.opened", "pull_request.reopened", "pull_request.ready_for_review", "pull_request.synchronize"], "filter": [{ "field": "pr.base_branch", "op": "FILTER_OP_EQ", "values": ["{{base}}"] }] }
+      ]
+    },
+    {
+      "role": "revise",
+      "prompt": "wave-revise-prompt.md",
+      "cron": "4 * * * *",
+      "model": "claude-sonnet-5-5",
+      "enabled": true,
+      "hooks": [
+        { "events": ["pull_request_review.submitted"] },
+        { "events": ["issue_comment.created"] }
+      ]
+    },
+    {
+      "role": "pr-ready",
+      "prompt": "pr-ready-prompt.md",
+      "cron": "34 * * * *",
+      "model": "claude-sonnet-5-5",
+      "enabled": true,
+      "hooks": [
+        { "events": ["pull_request.opened", "pull_request.reopened", "pull_request.ready_for_review", "pull_request.synchronize"], "filter": [{ "field": "pr.base_branch", "op": "FILTER_OP_EQ", "values": ["{{base}}"] }] }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+name: Wave autopilot
+
+# Copy to .github/workflows/wave-autopilot.yml in a consuming repo
+# (docs/waves-cutover.md). Opt-in auto-merge for the wave pipeline
+# (reference/wave.md, "Autopilot"). With the repo variable WAVE_AUTOPILOT=on,
+# any open PR to `wave.base` claiming an open `brief` Issue (whatever its
+# phase/needs-human labels) is verified and, when approved on its head with CI
+# green, squash-merged by the plugin's scripts/wave-autopilot.mjs. Threads
+# opened before the approving round are resolved as superseded. Unset or
+# anything else: the job is skipped and a human merges. Only review rounds
+# written by the login in the repo variable WAVE_REVIEWER_LOGIN count; unset or
+# blank, nothing merges. Toggle with `/agentic-sdlc:wave autopilot on|off`.
+#
+# The workflow merges, never an agent. `wave:hold` on the PR or Issue holds
+# one PR back.
+#
+# Triggers (the wave tick can't dispatch this: the cloud routine proxy blocks
+# the Actions API, so the workflow wakes itself on the pipeline's own events):
+#   • issues labeled `phase:awaiting-merge` → the tick just approved one.
+#   • issue_comment created/edited whose body is a review or response round, or
+#     the wave board → retries a PR held on CI or a thread as the pipeline
+#     moves. A round posted as a PR *review* fires nothing here (no
+#     pull_request_review trigger: it would run PR-ref code with the PAT in
+#     scope). Other comments skip the job (no runner minute).
+#   • workflow_dispatch → manual run / dry run.
+# issues/issue_comment workflows always run from the default branch, and both
+# checkouts below are pinned, so a PR branch can't change what runs here.
+#
+# Plugin version: set the repo variable AGENT_SDLC_REF to the tag your project
+# pins in .claude/settings.json (falls back to main).
+#
+# Tokens: reads and comments use the job's GITHUB_TOKEN (scoped below). Only
+# the merge uses the PAT in secrets.RELEASE_PLEASE_TOKEN (rename it here if
+# `wave.autopilot.merge_token_secret` says otherwise): a push made with
+# GITHUB_TOKEN triggers no workflows, so release-please would not run on the
+# base. The PAT needs no Checks access; it never reads.
+
+on:
+  issues:
+    types: [labeled]
+  issue_comment:
+    types: [created, edited]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Report what would merge without merging
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+  checks: read
+  statuses: read
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: wave-autopilot
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    name: Merge approved wave PRs
+    if: >-
+      vars.WAVE_AUTOPILOT == 'on' &&
+      (github.event_name == 'workflow_dispatch' ||
+       github.event.label.name == 'phase:awaiting-merge' ||
+       (github.event_name == 'issue_comment' &&
+        (startsWith(github.event.comment.body, '## Review') ||
+         startsWith(github.event.comment.body, '## Response') ||
+         startsWith(github.event.comment.body, '<!-- wave-board'))))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Project config
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: .claude/agentic-sdlc.json
+          sparse-checkout-cone-mode: false
+      - name: Plugin
+        uses: actions/checkout@v4
+        with:
+          repository: tofbabs/agent-sdlc
+          ref: ${{ vars.AGENT_SDLC_REF || 'main' }}
+          path: .agent-sdlc
+          sparse-checkout: |
+            plugins/agentic-sdlc/scripts/wave-autopilot.mjs
+            plugins/agentic-sdlc/scripts/config.mjs
+          sparse-checkout-cone-mode: false
+      - name: Verify and merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MERGE_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+          REPO: ${{ github.repository }}
+          WAVE_AUTOPILOT: ${{ vars.WAVE_AUTOPILOT }}
+          WAVE_REVIEWER_LOGIN: ${{ vars.WAVE_REVIEWER_LOGIN }}
+        run: node .agent-sdlc/plugins/agentic-sdlc/scripts/wave-autopilot.mjs ${{ inputs.dry_run && '--dry-run' || '' }}

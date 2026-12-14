@@ -95,6 +95,9 @@ jobs:
       - name: config reader and writer
         run: ./scripts/config.test.sh
 
+      - name: wave autopilot
+        run: ./scripts/wave-autopilot.test.sh
+
       - name: debt store
         run: ./scripts/debt.test.sh
 
