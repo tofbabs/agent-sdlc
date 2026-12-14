@@ -23,7 +23,7 @@ const like = (got, want, why) => {
   for (const [k, v] of Object.entries(want)) assert.deepEqual(got[k], v, `${why ?? ''} ${k}`)
 }
 
-test('reads the latest review by a writer across reviews and comments, whatever bullet style it uses', () => {
+test('reads the latest unedited review by the reviewer across reviews and comments, whatever bullet style it uses', () => {
   const round = parseLatestRound([
     own(approved),
     own('## Review — round 1\n- verdict: REQUEST_CHANGES\n- reviewed sha: 1111111', '2026-11-20T09:00:00Z'),
@@ -31,6 +31,7 @@ test('reads the latest review by a writer across reviews and comments, whatever 
     { ...own(approved.replace('round 2', 'round 8'), '2026-11-20T13:00:00Z'), state: 'DISMISSED' },
     { body: approved.replace('round 2', 'round 9'), at: '2026-11-20T12:00:00Z', association: 'NONE', login: REVIEWER },
     own(approved.replace('round 2', 'round 7'), '2026-11-20T12:30:00Z', 'owner-account'),
+    { ...own(approved.replace('round 2', 'round 6'), '2026-11-20T12:45:00Z'), edited: true },
   ], REVIEWER)
   like(round, { round: 2, verdict: 'APPROVE', sha: HEAD, gatekeeper: 'PASS' })
   like(parseLatestRound([{ ...own('## Review — round 3\nverdict: approve\nreviewed sha: ' + HEAD + '\ngatekeeper: n/a'), association: 'COLLABORATOR' }], 'Review-Bot'),

@@ -888,7 +888,8 @@ ask before any agent merge, and this protocol never calls the merge API.
 **What it checks again before merging**, against the PR's current head (the
 label alone is not trusted): the latest `## Review — round <k>` written by the
 login in the repo variable `WAVE_REVIEWER_LOGIN` (exact, case-insensitive, and
-an OWNER, MEMBER or COLLABORATOR; never the PR's own author) is APPROVE on
+an OWNER, MEMBER or COLLABORATOR; never the PR's own author; never edited
+after it was posted, since any writer can edit a comment) is APPROVE on
 the head sha, its `gatekeeper:` is PASS or n/a (or absent with no files under
 `<test paths>`), CI green by the newest-run-per-check rule (`tick`
 2.4), the PR open, not draft, based on `<base>` and mergeable, no review

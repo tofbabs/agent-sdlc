@@ -234,7 +234,7 @@ check "routines environment reads back" "$(get "$P" routines.environment_id)" "e
 for case in 'base|{"base":""}|wave.base: must be a branch name' \
             'budget|{"budget_units":0}|wave.budget_units: must be an integer >= 1' \
             'paths|{"test_paths":"tests/"}|wave.test_paths: must be a list of path globs' \
-            'pattern|{"migrations":{"pattern":"("}}|wave.migrations.pattern: must be a regular expression with one capture group for the number' \
+            'pattern|{"migrations":{"pattern":"^\\d+_"}}|wave.migrations.pattern: must be a regular expression with one capture group for the number' \
             'var|{"autopilot":{"flag_var":"not a var"}}|wave.autopilot.flag_var: must be a variable or secret name'; do
   IFS='|' read -r n body msg <<< "$case"
   P=$(proj "factsbad$n"); printf '{"wave":%s}' "$body" > "$(cfg "$P")"

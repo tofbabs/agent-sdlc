@@ -1,5 +1,5 @@
 {
-  "note": "Manifest for /agentic-sdlc:routines install (reference/routines.md). Each routine is created as '<repo> wave: <role>' in routines.environment_id. A cron is only the backstop: the hooks fire the routine first. Each hook is one webhook trigger; a filter cannot span event kinds, so one kind per hook. {{base}} is wave.base.",
+  "note": "Manifest for /agentic-sdlc:routines install (reference/routines.md). Each routine is created as '<repo> wave: <role>' in routines.environment_id. A cron is only the backstop: the hooks fire the routine first. Each hook is one webhook trigger; a filter cannot span event kinds, so one kind per hook. Placeholders ({{base}}, {{gate}}, {{test_paths}}, {{test_gatekeeper}}, {{round_cap}}) are filled from .claude/agentic-sdlc.json as reference/routines.md lists.",
   "tools": ["Bash", "Read", "Glob", "Grep", "Agent", "Skill", "Write", "Edit"],
   "routines": [
     {

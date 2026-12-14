@@ -37,9 +37,15 @@ project-specific items to the generic list; it never replaces it.
 
 Copy `templates/workflows/wave-autopilot.yml` to `.github/workflows/`. Set the
 repo variables `WAVE_REVIEWER_LOGIN` (the review routine's own login) and
-`AGENT_SDLC_REF` (the plugin tag the project pins), and the
-`RELEASE_PLEASE_TOKEN` secret (a PAT). Autopilot stays off until
+`AGENT_SDLC_REF` (the plugin tag the project pins; the job fails without it),
+and the `RELEASE_PLEASE_TOKEN` secret (a PAT). Autopilot stays off until
 `/agentic-sdlc:wave autopilot on`.
+
+**Prerequisite: a reviewer identity of its own.** Autopilot refuses a round
+written by the PR's author. If the routines open PRs and post reviews from the
+same login, no PR can ever auto-merge: give the review routine a separate
+account or app first, and put that login (with `[bot]` for an app) in
+`WAVE_REVIEWER_LOGIN`.
 
 ## 3. Create the cloud environment
 
@@ -52,6 +58,16 @@ claude plugin install agentic-sdlc@sanimara
 ```
 
 Put its id in `routines.environment_id`.
+
+**Keep one plugin version everywhere.** Three places run the plugin: the cloud
+routines (whatever this setup script installs, which is the latest release),
+the autopilot workflow (`AGENT_SDLC_REF`) and local sessions (the pin in
+`.claude/settings.json`). The reviewer writes the `## Review — round <k>`,
+`reviewed sha:` and `gatekeeper:` lines and autopilot parses them, so a format
+change between versions holds every PR until they agree. It fails closed: a PR
+is held, never merged on a misread round. Keep `AGENT_SDLC_REF` and the
+settings pin on the latest release, and move both in the same change whenever
+the plugin releases.
 
 ## 4. Install the routines
 

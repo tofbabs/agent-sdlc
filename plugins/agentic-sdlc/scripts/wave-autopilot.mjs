@@ -10,8 +10,8 @@
 // if its brief was deferred or blocked. What is checked against the PR's
 // current head:
 //   • latest `## Review — round <k>`, written by the login in WAVE_REVIEWER_LOGIN
-//     (unset or blank: nothing merges), is APPROVE on the head sha, and its author
-//     is not the PR's author
+//     (unset or blank: nothing merges) and never edited since, is APPROVE on the
+//     head sha, and its author is not the PR's author
 //   • its `gatekeeper:` line is PASS or n/a (or absent and no file matching
 //     `wave.test_paths` touched)
 //   • CI green — newest run of each workflow + check name, as the wave skill defines it
@@ -36,19 +36,21 @@ const BRIEF = "brief";
 
 const TRUSTED = new Set(["OWNER", "MEMBER", "COLLABORATOR"]);
 
-const sameLogin = (a, b) => !!a && !!b && a.toLowerCase() === b.toLowerCase();
+const sameLogin = (a, b) => !!a && !!b && a.trim().toLowerCase() === b.trim().toLowerCase();
 
 /**
  * Highest `## Review — round <k>` across review and comment bodies; ties go to
  * the newest. Only rounds written by `reviewer` (the WAVE_REVIEWER_LOGIN, an
  * exact case-insensitive match) with write access count, so a comment shaped
  * like an APPROVE round, even from the owner account other routines share,
- * can't trigger a merge. A blank `reviewer` counts nothing.
+ * can't trigger a merge. A blank `reviewer` counts nothing. An edited round
+ * counts nothing either: the author check holds only for who first wrote it,
+ * any writer can edit a comment, and an edit keeps the old timestamp.
  */
 export function parseLatestRound(items, reviewer = "") {
   let best = null;
-  for (const { body = "", at = "", association, state, login } of items) {
-    if (!TRUSTED.has(association) || state === "DISMISSED" || !sameLogin(login, reviewer.trim())) continue;
+  for (const { body = "", at = "", association, state, login, edited } of items) {
+    if (edited || !TRUSTED.has(association) || ["DISMISSED", "PENDING"].includes(state) || !sameLogin(login, reviewer.trim())) continue;
     const m = body.match(/^#{2,3}\s*Review\s*[—–-]\s*round\s+(\d+)/im);
     if (!m) continue;
     const round = Number(m[1]);
@@ -179,15 +181,33 @@ const gh = (args, token) =>
 const lines = (path, jq) =>
   gh(["api", "--paginate", path, "--jq", jq]).split("\n").filter(Boolean).map((l) => JSON.parse(l));
 
-function unresolvedThreads(repo, number) {
+// Every node of one paginated pull-request connection, shaped by `jq`.
+function prConnection(repo, number, field, nodeFields, jq) {
   const [owner, name] = repo.split("/");
   const out = gh([
     "api", "graphql", "--paginate", "-f", `owner=${owner}`, "-f", `name=${name}`, "-F", `n=${number}`,
-    "-f", "query=query($owner:String!,$name:String!,$n:Int!,$endCursor:String){repository(owner:$owner,name:$name){pullRequest(number:$n){reviewThreads(first:100,after:$endCursor){pageInfo{hasNextPage endCursor} nodes{id isResolved comments(last:1){nodes{createdAt}}}}}}}",
-    "--jq", ".data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved | not) | {id, at: .comments.nodes[0].createdAt} | tojson",
+    "-f", `query=query($owner:String!,$name:String!,$n:Int!,$endCursor:String){repository(owner:$owner,name:$name){pullRequest(number:$n){${field}(first:100,after:$endCursor){pageInfo{hasNextPage endCursor} nodes{${nodeFields}}}}}}`,
+    "--jq", `.data.repository.pullRequest.${field}.nodes[] | ${jq} | tojson`,
   ]);
   return out.split("\n").filter(Boolean).map((l) => JSON.parse(l));
 }
+
+const unresolvedThreads = (repo, number) =>
+  prConnection(repo, number, "reviewThreads", "id isResolved comments(last:1){nodes{createdAt}}",
+    "select(.isResolved | not) | {id, at: .comments.nodes[0].createdAt}");
+
+// Review and comment bodies, with `edited` from lastEditedAt (REST has no edit
+// marker on reviews), so parseLatestRound can refuse an edited round. GraphQL
+// drops the `[bot]` suffix that WAVE_REVIEWER_LOGIN carries for an app, so put
+// it back: an app and a user may share a name, and only the exact one counts.
+const AUTHOR = "author{login __typename}";
+const LOGIN = 'login: (if .author == null then null elif .author.__typename == "Bot" then .author.login + "[bot]" else .author.login end)';
+const roundItems = (repo, number) => [
+  ...prConnection(repo, number, "reviews", `body submittedAt authorAssociation state lastEditedAt ${AUTHOR}`,
+    `{body, at: .submittedAt, association: .authorAssociation, state, ${LOGIN}, edited: (.lastEditedAt != null)}`),
+  ...prConnection(repo, number, "comments", `body createdAt authorAssociation lastEditedAt ${AUTHOR}`,
+    `{body, at: .createdAt, association: .authorAssociation, ${LOGIN}, edited: (.lastEditedAt != null)}`),
+];
 
 const resolveThread = (id) =>
   gh(["api", "graphql", "-f", `id=${id}`, "-f", "query=mutation($id:ID!){resolveReviewThread(input:{threadId:$id}){thread{isResolved}}}"]);
@@ -243,9 +263,7 @@ export function main(argv = process.argv.slice(2), env = process.env, cwd = proc
     }
     try {
       const pr = JSON.parse(gh(["api", `repos/${repo}/pulls/${number}`]));
-      const reviews = lines(`repos/${repo}/pulls/${number}/reviews?per_page=100`, ".[] | {body, at: .submitted_at, association: .author_association, state, login: .user.login}");
-      const comments = lines(`repos/${repo}/issues/${number}/comments?per_page=100`, ".[] | {body, at: .created_at, association: .author_association, login: .user.login}");
-      const round = parseLatestRound([...reviews, ...comments], reviewer);
+      const round = parseLatestRound(roundItems(repo, number), reviewer);
       const suiteWorkflow = new Map(lines(`repos/${repo}/actions/runs?head_sha=${pr.head.sha}&per_page=100`, ".workflow_runs[] | {suite: .check_suite_id, path}").map((w) => [w.suite, w.path]));
       const runs = lines(`repos/${repo}/commits/${pr.head.sha}/check-runs?per_page=100`, ".check_runs[] | {id, name, status, conclusion, suite: .check_suite.id}")
         .map((r) => ({ ...r, workflow: suiteWorkflow.get(r.suite) ?? `suite:${r.suite}` }));

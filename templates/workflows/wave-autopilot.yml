@@ -17,9 +17,10 @@ name: Wave autopilot
 # Triggers (the wave tick can't dispatch this: the cloud routine proxy blocks
 # the Actions API, so the workflow wakes itself on the pipeline's own events):
 #   • issues labeled `phase:awaiting-merge` → the tick just approved one.
-#   • issue_comment created/edited whose body is a review or response round, or
-#     the wave board → retries a PR held on CI or a thread as the pipeline
-#     moves. A round posted as a PR *review* fires nothing here (no
+#   • issue_comment created whose body is a review or response round, or the
+#     wave board created or edited → retries a PR held on CI or a thread as the
+#     pipeline moves. An edited round wakes nothing, and the script ignores
+#     edited rounds: an edit can't turn a review into an approval. A round posted as a PR *review* fires nothing here (no
 #     pull_request_review trigger: it would run PR-ref code with the PAT in
 #     scope). Other comments skip the job (no runner minute).
 #   • workflow_dispatch → manual run / dry run.
@@ -27,7 +28,9 @@ name: Wave autopilot
 # checkouts below are pinned, so a PR branch can't change what runs here.
 #
 # Plugin version: set the repo variable AGENT_SDLC_REF to the tag your project
-# pins in .claude/settings.json (falls back to main).
+# pins in .claude/settings.json. There is no fallback: the plugin step runs
+# with the merge token in scope, so unset, the job fails instead of running
+# unreviewed plugin `main`.
 #
 # Tokens: reads and comments use the job's GITHUB_TOKEN (scoped below). Only
 # the merge uses the PAT in secrets.RELEASE_PLEASE_TOKEN (rename it here if
@@ -67,23 +70,32 @@ jobs:
       (github.event_name == 'workflow_dispatch' ||
        github.event.label.name == 'phase:awaiting-merge' ||
        (github.event_name == 'issue_comment' &&
-        (startsWith(github.event.comment.body, '## Review') ||
-         startsWith(github.event.comment.body, '## Response') ||
-         startsWith(github.event.comment.body, '<!-- wave-board'))))
+        (startsWith(github.event.comment.body, '<!-- wave-board') ||
+         (github.event.action == 'created' &&
+          (startsWith(github.event.comment.body, '## Review') ||
+           startsWith(github.event.comment.body, '## Response'))))))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Require a pinned plugin version
+        env:
+          AGENT_SDLC_REF: ${{ vars.AGENT_SDLC_REF }}
+        run: |
+          if [ -z "${AGENT_SDLC_REF// /}" ]; then
+            echo "::error::Set the repo variable AGENT_SDLC_REF to the plugin tag this project pins; nothing merged."
+            exit 1
+          fi
       - name: Project config
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           ref: ${{ github.event.repository.default_branch }}
           sparse-checkout: .claude/agentic-sdlc.json
           sparse-checkout-cone-mode: false
       - name: Plugin
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: tofbabs/agent-sdlc
-          ref: ${{ vars.AGENT_SDLC_REF || 'main' }}
+          ref: ${{ vars.AGENT_SDLC_REF }}
           path: .agent-sdlc
           sparse-checkout: |
             plugins/agentic-sdlc/scripts/wave-autopilot.mjs

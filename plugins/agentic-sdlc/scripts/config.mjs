@@ -122,7 +122,8 @@ function validateRepoFacts(wave) {
     want('wave.migrations.dir', m.dir, orNull(isStr), 'must be a directory or null');
     want('wave.migrations.pattern', m.pattern, (v) => {
       if (!isStr(v)) return false;
-      try { new RegExp(v); return true; } catch { return false; }
+      // An empty alternative always matches, so the match length counts the groups.
+      try { return new RegExp(`${v}|`).exec('').length === 2; } catch { return false; }
     }, 'must be a regular expression with one capture group for the number');
   }
   const pr = wave.pr;
