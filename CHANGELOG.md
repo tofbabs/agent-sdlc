@@ -2,6 +2,13 @@
 
 Each entry says what a consuming project must do. Usually nothing.
 
+## [0.2.15](https://github.com/tofbabs/agent-sdlc/compare/v0.2.14...v0.2.15) (2026-12-14)
+
+
+### Features
+
+* **wave:** port the proven wave pipeline as it runs today ([#68](https://github.com/tofbabs/agent-sdlc/issues/68)) ([23e6797](https://github.com/tofbabs/agent-sdlc/commit/23e679777f4f76186c19bd15985fde59af5a8020))
+
 ## [0.2.14](https://github.com/tofbabs/agent-sdlc/compare/v0.2.13...v0.2.14) (2026-12-02)
 
 
