@@ -8,7 +8,7 @@
 - Parts: EPIC-16 (routine template, pr-ready, autopilot runtime) and EPIC-17 (reporting, wave.parallel, guard hook), stubs filled in once this merges
 - Outcome: `/agentic-sdlc:steward` merges ready PRs into `wave.base`, unblocks non-human-critical stalls and logs on the wave ledger; the `autopilot` subcommand and its docs are gone.
 - Success metric: median time from APPROVE on the head sha to merge, on brief PRs (target under 70 min once the routine exists in Part 2)
-- Status: TODO
+- Status: IN_REVIEW
 
 ## Architect handoffs
 | ID | Question | Blocks | Status |
@@ -21,7 +21,8 @@ Config location is settled by ADR-0006 and ADR-0007: `.claude/agentic-sdlc.json`
 
 ### STORY-15-1: Steward and parallel config keys
 
-- status: TODO
+- status: DONE
+- mode: SOLO — recommended SOLO (rubric 1): score 2 at or below 2 is SOLO
 - estimate: S
 - select: risk_class=none@brief:L87-L88 one_way_doors=0@brief:L87-L88 existing_pattern=yes@brief:L87-L88 modules_crossed=2@brief:L87-L88 review_bounced=no@brief:L87-L88 risk_kind=code@brief:L87-L88
 - depends_on: []
@@ -44,7 +45,7 @@ Config location is settled by ADR-0006 and ADR-0007: `.claude/agentic-sdlc.json`
 
 ### STORY-15-2: Steward reference and command
 
-- status: TODO
+- status: DONE
 - estimate: M
 - select: risk_class=auth@brief:L63-L73 one_way_doors=0@brief:L56-L74 existing_pattern=yes@brief:L115-L119 modules_crossed=3@brief:L56-L76 review_bounced=no@brief:L56-L76 risk_kind=code@brief:L56-L76
 - depends_on: [STORY-15-1]
@@ -70,7 +71,7 @@ Config location is settled by ADR-0006 and ADR-0007: `.claude/agentic-sdlc.json`
 
 ### STORY-15-3: Retire the autopilot subcommand and its docs
 
-- status: TODO
+- status: DONE
 - estimate: M
 - select: risk_class=none@brief:L82-L86 one_way_doors=0@brief:L82-L86 existing_pattern=yes@brief:L82-L86 modules_crossed=7@brief:L82-L86 review_bounced=no@brief:L82-L86 risk_kind=code@brief:L82-L86
 - depends_on: [STORY-15-2]
