@@ -30,7 +30,7 @@ The re-check for step 5: step 1's skip rule still does not apply (no newer round
 
 ## 3. Run the review — the installed plugin, never improvised
 - The environment's setup script installs the agentic-sdlc plugin (keep it on the release the project pins: `docs/waves-cutover.md`, step 3). Run `/agentic-sdlc:review <PR>` WITHOUT `--fable` ("plugin native").
-- If `/agentic-sdlc:review` is not offered to you as a command or skill, review nothing and post nothing: release the lock with `result=blocked` and report "blocked: plugin unavailable" and what you saw. Do NOT start a nested `claude -p` session, and NEVER do the command's job yourself by reading its markdown from git: autopilot merges on this routine's verdict, so only the real `/agentic-sdlc:review` may write it.
+- If `/agentic-sdlc:review` is not offered to you as a command or skill, review nothing and post nothing: release the lock with `result=blocked` and report "blocked: plugin unavailable" and what you saw. Do NOT start a nested `claude -p` session, and NEVER do the command's job yourself by reading its markdown from git: the steward merges on this routine's verdict, so only the real `/agentic-sdlc:review` may write it.
 - Respect GUARD, including the cap: at most {{round_cap}} rounds per PR. If round {{round_cap}} was not APPROVE, do not review again — post nothing new and report "round cap reached — needs human".
 - When the head sha equals the previous round's reviewed sha (a Response with no push), tell the reviewer so: round k+1 verifies the DISPUTED findings and any PR title/body fixes against the `## Response — round <k>`, and reviews no new code.
 

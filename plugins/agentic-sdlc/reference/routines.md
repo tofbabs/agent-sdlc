@@ -81,7 +81,7 @@ does, stop and name it.
      remove it on the routine's page.
 3. Print one row per routine: name, created/updated/unchanged, enabled, next
    run, URL. Then remind the operator of the parts this command does not do:
-   the autopilot workflow and its variables (`docs/waves-cutover.md`), and
+   merging, which is `/agentic-sdlc:steward` (`docs/waves-cutover.md`), and
    disabling any older routines that ran the same roles.
 
 ## `status`

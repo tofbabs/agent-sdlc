@@ -31,7 +31,6 @@ export const DEFAULTS = {
     migrations: { dir: null, pattern: '^(\\d+)_' },
     human_critical: [],
     pr: { skill: null, security_agent: null, security_labels: ['security', 'auth'], test_gatekeeper: null },
-    autopilot: { flag_var: 'WAVE_AUTOPILOT', reviewer_login_var: 'WAVE_REVIEWER_LOGIN', merge_token_secret: 'RELEASE_PLEASE_TOKEN' },
   },
   // The cloud environment `/agentic-sdlc:routines install` creates routines in.
   routines: { environment_id: null },
@@ -144,13 +143,6 @@ function validateRepoFacts(wave) {
     if (!isObj(pr)) throw new ConfigError('wave.pr', 'must be an object');
     for (const k of ['skill', 'security_agent', 'test_gatekeeper']) want(`wave.pr.${k}`, pr[k], orNull(isStr), 'must be a name or null');
     want('wave.pr.security_labels', pr.security_labels, isStrList, 'must be a list of labels');
-  }
-  const ap = wave.autopilot;
-  if (ap !== undefined) {
-    if (!isObj(ap)) throw new ConfigError('wave.autopilot', 'must be an object');
-    for (const k of ['flag_var', 'reviewer_login_var', 'merge_token_secret']) {
-      want(`wave.autopilot.${k}`, ap[k], (v) => isStr(v) && /^[A-Za-z_][A-Za-z0-9_]*$/.test(v), 'must be a variable or secret name');
-    }
   }
 }
 
@@ -271,7 +263,6 @@ const KNOWN = {
     migrations: { dir: true, pattern: true },
     human_critical: true,
     pr: { skill: true, security_agent: true, security_labels: true, test_gatekeeper: true },
-    autopilot: { flag_var: true, reviewer_login_var: true, merge_token_secret: true },
   },
   routines: { environment_id: true },
   plan: { epic: { points: { S: true, M: true, L: true }, cap: true, max_lines: true, stories_by_line: true, anchors: { S: { lines: true, files: true }, M: { lines: true, files: true }, L: { lines: true, files: true } } } },

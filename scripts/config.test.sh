@@ -245,7 +245,6 @@ check "no file: base defaults to main" "$(get "$P" wave.base)" "main"
 check "no file: gate is unset" "$(get "$P" wave.gate)" "null"
 check "no file: budget is 32 units" "$(get "$P" wave.budget_units)" "32"
 check "no file: migrations scan is off" "$(get "$P" wave.migrations.dir)" "null"
-check "no file: autopilot names" "$(get "$P" wave.autopilot)" '{"flag_var":"WAVE_AUTOPILOT","reviewer_login_var":"WAVE_REVIEWER_LOGIN","merge_token_secret":"RELEASE_PLEASE_TOKEN"}'
 check "no file: no routines environment" "$(get "$P" routines.environment_id)" "null"
 P=$(proj factsover); echo '{"wave":{"base":"staging","gate":"make check","test_paths":["tests/"],"pr":{"skill":"ship-pr"},"human_critical":["touches billing"]},"routines":{"environment_id":"env_1"}}' > "$(cfg "$P")"
 check "a project's base reads back" "$(get "$P" wave.base)" "staging"
@@ -255,8 +254,7 @@ check "routines environment reads back" "$(get "$P" routines.environment_id)" "e
 for case in 'base|{"base":""}|wave.base: must be a branch name' \
             'budget|{"budget_units":0}|wave.budget_units: must be an integer >= 1' \
             'paths|{"test_paths":"tests/"}|wave.test_paths: must be a list of path globs' \
-            'pattern|{"migrations":{"pattern":"^\\d+_"}}|wave.migrations.pattern: must be a regular expression with one capture group for the number' \
-            'var|{"autopilot":{"flag_var":"not a var"}}|wave.autopilot.flag_var: must be a variable or secret name'; do
+            'pattern|{"migrations":{"pattern":"^\\d+_"}}|wave.migrations.pattern: must be a regular expression with one capture group for the number'; do
   IFS='|' read -r n body msg <<< "$case"
   P=$(proj "factsbad$n"); printf '{"wave":%s}' "$body" > "$(cfg "$P")"
   out=$(get "$P" wave.base); rc=$?

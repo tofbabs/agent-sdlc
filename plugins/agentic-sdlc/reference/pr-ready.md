@@ -335,9 +335,9 @@ unmergeable, so fixing it is part of the job. One per session.
    APPROVE review on its head will look unreviewed.
 
 2. **Ready** means all of: mergeable and not dirty; required checks green
-   on the head sha; no unresolved review thread, except that on a **brief PR** (one autopilot
+   on the head sha; no unresolved review thread, except that on a **brief PR** (one the steward
    would take: it claims an open `brief` Issue) threads opened before the
-   approving round are superseded by it (`reference/wave.md`, Autopilot);
+   approving round are superseded by it (`reference/steward.md`);
    no `wave:hold`; and **approved**. On a brief PR, labels such as `needs-human`
    and `phase:blocked` never block a PR that is approved on its head. **Approved** means:
    the highest `## Review — round <k>` (PR review or comment, see step 1) has `verdict: APPROVE`, its
