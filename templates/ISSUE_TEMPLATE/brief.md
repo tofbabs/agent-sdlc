@@ -6,8 +6,7 @@ labels: brief
 Lane: standard
 Depends on: —
 Conflicts with: —
-Effort: M
-<!-- Header lines are parsed; nothing else above the first heading is. Several refs: `Depends on: #12, #7` (commas or spaces). Effort is optional (S, M, L or an exact unit count). The body below is the brief itself and must keep `## Problem` and `## Scope`; an Issue missing either is refused. Delete these comments once filled. -->
+<!-- Header lines are parsed; nothing else above the first heading is. Several refs: `Depends on: #12, #7` (commas or spaces). To override the `effort:*` label with an exact unit count, add a line `Effort: <n>` above; it is left out here because an Effort line outranks the label, and no label counts as L. The body below is the brief itself and must keep `## Problem` and `## Scope`; an Issue missing either is refused. Delete these comments once filled. -->
 
 ## Problem
 

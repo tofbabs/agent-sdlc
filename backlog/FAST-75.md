@@ -7,7 +7,7 @@
 ## Tasks
 
 ### T75-1: Parser and its tests accept the body-is-the-brief format   [M]
-- files: plugins/agentic-sdlc/scripts/brief-issue.mjs, plugins/agentic-sdlc/scripts/brief-issue.test.sh
+- files: plugins/agentic-sdlc/scripts/brief-issue.mjs, scripts/brief-issue.test.sh
 - select: risk_class=none@brief:L32 one_way_doors=0@brief:L32 existing_pattern=yes@brief:L32 modules_crossed=1@brief:L32 review_bounced=no@brief:L32 risk_kind=code@brief:L32
 - done when: `scripts/brief-issue.test.sh` passes with cases for a valid body without `Brief:`, a refusal for missing `## Problem`, a refusal for missing `## Scope`, `Effort:` parsed, and `Effort:` absent giving null.
 - notes: Drop `Brief:` (`missing-brief`/`bad-brief`). Add errors `missing-problem` and `missing-scope`; `## Scope — in` counts as a Scope heading. Return `effort` (string or null), keeping the optional `Effort:` line (wave.md prefers the line over the `effort:*` label). Keep the lane/refs rules. The result no longer has `brief`, so T75-2 must fix its consumers.

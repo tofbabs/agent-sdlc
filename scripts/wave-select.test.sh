@@ -37,7 +37,7 @@ check "every active Issue is named, in number order" \
 '{"issues":[{"number":12,"state":"open","labels":["wave:active"],"body":""},{"number":3,"state":"open","labels":["wave:active"],"body":""}]}' \
 '{"ok":false,"error":"wave-active","issues":[3,12]}'
 
-# bodies are JSON strings, so the four lines carry literal \n escapes
+# bodies are JSON strings, so newlines are literal \n escapes
 brief_body() { printf 'Lane: standard\\nDepends on: %s\\nConflicts with: —\\n\\n## Problem\\nx\\n\\n## Scope — in\\n- y' "$1"; }
 
 # Closing is not finishing: only a completed dependency has delivered its work,

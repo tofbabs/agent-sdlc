@@ -39,7 +39,7 @@ per run. In this file:
 Lane: fast | standard
 Depends on: #a #b        (or "—")
 Conflicts with: #c #d    (or "—")   ← shares hot files; never in flight together
-Effort: S | M | L | <n>  (optional; overrides the `effort:*` label)
+Effort: <n>              (optional exact unit count; see Wave budget)
 ```
 
 **The Issue body is the brief.** Everything after the header lines (Problem,
@@ -66,9 +66,9 @@ the brief writer uses (`templates/brief.md`, "Effort"):
 WAVE_BUDGET_UNITS = <budget>  # wave.budget_units; 32 = 8 L. A triage routine reads the same key
 ```
 
-A brief's units come from its `effort:*` label: **S = 1, M = 2, L = 4**. When
-the brief's `Effort:` line gives an exact number (`L (3; …)`), use that instead,
-because the brief writer files a 3-unit brief as `effort:L`. No `effort:*` label
+A brief's units come from its `effort:*` label: **S = 1, M = 2, L = 4**. Only
+an exact unit count in the `Effort:` line (`Effort: 3`) replaces the label; S, M, L
+words there do not. The count exists because the brief writer files a 3-unit brief as `effort:L`. No `effort:*` label
 counts as **L (4)**, so a missing label never sneaks work in.
 **XL** is never selected automatically: name it as "split this brief" in
 `status` and the "Cannot continue" report. Where an operator's bucket still

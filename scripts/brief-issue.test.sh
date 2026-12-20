@@ -185,8 +185,15 @@ fi
 tbody=$(awk 'BEGIN{n=0} /^---[ \t]*$/ && n<2 {n++; next} n>=2' "$TEMPLATE" 2>/dev/null)
 got=$(parse "$tbody")
 case "$got" in
-  '{"ok":true,'*"\"effort\":\"M\""*) ok "template body parses as a brief Issue, Effort included" ;;
+  '{"ok":true,'*"\"effort\":null"*) ok "template body parses as a brief Issue, no Effort line" ;;
   *) bad "template body does not parse: $got" ;;
 esac
+
+# The sections must stay identical to the file brief writers copy.
+if [ "$(sed -n '/^## Problem/,$p' "$TEMPLATE")" = "$(sed -n '/^## Problem/,$p' "$ROOT/templates/brief.md")" ]; then
+  ok "template sections match templates/brief.md"
+else
+  bad "template sections drifted from templates/brief.md"
+fi
 
 exit $fail
