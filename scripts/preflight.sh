@@ -155,6 +155,13 @@ else
   bad "review-rounds contract tests failed — run scripts/review-rounds-contract.test.sh"
 fi
 
+# 6a3. The steward is the only merger; its merge conditions must not drift.
+if "$ROOT/scripts/steward-contract.test.sh" >/dev/null 2>&1; then
+  ok "steward merge contract lives in reference/steward.md"
+else
+  bad "steward contract tests failed — run scripts/steward-contract.test.sh"
+fi
+
 # 6b. consent.mjs holds the team-wide telemetry answer; a regression here either
 #     nags users or exports without their say-so.
 if command -v node >/dev/null 2>&1; then

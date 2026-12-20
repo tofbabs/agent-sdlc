@@ -10,7 +10,10 @@ import { pathToFileURL } from 'node:url';
 
 export const DEFAULTS = {
   review: { round_cap: 3 },
+  // Merges are the one irreversible step, so the per-run cap defaults low.
+  steward: { max_merges: 3, report: 'final-output' },
   wave: {
+    parallel: 1,
     priority_labels: ['priority:P0', 'priority:P1', 'priority:P2', 'priority:P3'],
     lock_timeouts: { plan: 60, build: 240 },
     // Revise is a bot loop that should finish fast; a merge waits on a human,
@@ -28,7 +31,6 @@ export const DEFAULTS = {
     migrations: { dir: null, pattern: '^(\\d+)_' },
     human_critical: [],
     pr: { skill: null, security_agent: null, security_labels: ['security', 'auth'], test_gatekeeper: null },
-    autopilot: { flag_var: 'WAVE_AUTOPILOT', reviewer_login_var: 'WAVE_REVIEWER_LOGIN', merge_token_secret: 'RELEASE_PLEASE_TOKEN' },
   },
   // The cloud environment `/agentic-sdlc:routines install` creates routines in.
   routines: { environment_id: null },
@@ -75,6 +77,15 @@ function validateReview(review) {
   }
 }
 
+const STEWARD_REPORTS = ['final-output', 'coordinator'];
+
+function validateSteward(steward) {
+  if (steward === undefined) return;
+  if (!isObj(steward)) throw new ConfigError('steward', 'must be an object');
+  want('steward.max_merges', steward.max_merges, isInt, 'must be an integer >= 1');
+  want('steward.report', steward.report, (v) => STEWARD_REPORTS.includes(v), `must be one of ${STEWARD_REPORTS.join(', ')}`);
+}
+
 function validateWave(wave) {
   if (wave === undefined) return;
   if (!isObj(wave)) throw new ConfigError('wave', 'must be an object');
@@ -114,6 +125,7 @@ function validateRepoFacts(wave) {
   want('wave.base', wave.base, isStr, 'must be a branch name');
   for (const k of ['install', 'gate', 'ops_label']) want(`wave.${k}`, wave[k], orNull(isStr), 'must be a non-empty string or null');
   want('wave.test_paths', wave.test_paths, isStrList, 'must be a list of path globs');
+  want('wave.parallel', wave.parallel, isInt, 'must be an integer >= 1');
   want('wave.budget_units', wave.budget_units, isInt, 'must be an integer >= 1');
   want('wave.human_critical', wave.human_critical, isStrList, 'must be a list of strings');
   const m = wave.migrations;
@@ -131,13 +143,6 @@ function validateRepoFacts(wave) {
     if (!isObj(pr)) throw new ConfigError('wave.pr', 'must be an object');
     for (const k of ['skill', 'security_agent', 'test_gatekeeper']) want(`wave.pr.${k}`, pr[k], orNull(isStr), 'must be a name or null');
     want('wave.pr.security_labels', pr.security_labels, isStrList, 'must be a list of labels');
-  }
-  const ap = wave.autopilot;
-  if (ap !== undefined) {
-    if (!isObj(ap)) throw new ConfigError('wave.autopilot', 'must be an object');
-    for (const k of ['flag_var', 'reviewer_login_var', 'merge_token_secret']) {
-      want(`wave.autopilot.${k}`, ap[k], (v) => isStr(v) && /^[A-Za-z_][A-Za-z0-9_]*$/.test(v), 'must be a variable or secret name');
-    }
   }
 }
 
@@ -175,6 +180,7 @@ function validateDebt(debt) {
 function validateShape(raw) {
   if (raw.schema !== undefined && raw.schema !== 1) throw new ConfigError('schema', 'must be 1');
   validateReview(raw.review);
+  validateSteward(raw.steward);
   validateWave(raw.wave);
   validateDebt(raw.debt);
   validateRoutines(raw.routines);
@@ -242,7 +248,9 @@ const KNOWN = {
   telemetry: true,
   review: { round_cap: true },
   debt: { store: true, epic: true, repo: true, label: true, priority_label: true },
+  steward: { max_merges: true, report: true },
   wave: {
+    parallel: true,
     priority_labels: true,
     lock_timeouts: { plan: true, build: true },
     stall_thresholds: { 'awaiting-merge': true, ci: true, revise: true },
@@ -255,7 +263,6 @@ const KNOWN = {
     migrations: { dir: true, pattern: true },
     human_critical: true,
     pr: { skill: true, security_agent: true, security_labels: true, test_gatekeeper: true },
-    autopilot: { flag_var: true, reviewer_login_var: true, merge_token_secret: true },
   },
   routines: { environment_id: true },
   plan: { epic: { points: { S: true, M: true, L: true }, cap: true, max_lines: true, stories_by_line: true, anchors: { S: { lines: true, files: true }, M: { lines: true, files: true }, L: { lines: true, files: true } } } },

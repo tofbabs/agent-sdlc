@@ -25,7 +25,6 @@ per run. In this file:
 | `<budget>` | `wave.budget_units` | `32` |
 | `<ops label>` | `wave.ops_label` (`null`: no such label) | `type:ops` |
 | `<human-critical extras>` | `wave.human_critical` (appended to the list in "Human-critical") | none |
-| `<flag var>`, `<reviewer var>` | `wave.autopilot.flag_var`, `wave.autopilot.reviewer_login_var` | `WAVE_AUTOPILOT`, `WAVE_REVIEWER_LOGIN` |
 
 "The project's agent instructions" means its `AGENTS.md` and/or `CLAUDE.md`.
 
@@ -100,7 +99,7 @@ always edited in place.
 | `phase:build` | plan committed, no PR | build worker |
 | `phase:ci` | PR open, CI running or not yet reviewed | review routine (waits for green CI) |
 | `phase:revise` | latest round is REQUEST_CHANGES or its `gatekeeper:` line is FAIL, or CI is red | revise routine |
-| `phase:awaiting-merge` | APPROVE on the head sha, `gatekeeper:` PASS or n/a, CI green | a human merges, or the autopilot workflow when `WAVE_AUTOPILOT` is on (see "Autopilot") |
+| `phase:awaiting-merge` | APPROVE on the head sha, `gatekeeper:` PASS or n/a, CI green | a human merges, or the steward (see "Merging") |
 | `phase:blocked` | needs a human: a **human-critical** decision (see "Human-critical"), round cap, repeated crash, approved without the test gatekeeper on a PR touching tests. Every other "needs a human" takes the recommended option and is logged instead (see "Decisions"). Transient: the next `tick` defers the brief (see "Deferral") | `tick` |
 | `phase:done` | Issue closed (its closing PR merged) | — |
 
@@ -206,7 +205,7 @@ each planned bucket, lowest first: its number, its briefs, their open
 `Depends on` Issues and `<used>/<budget> units`. Show the active wave's units
 too, and list any open XL brief as "split this brief". When a planned
 bucket exists, it is what `start` would pick, not the automatic candidates.
-If more than one open `wave:active` epic exists, print an ERROR naming each one (a start-claim failure; the lowest Issue number is the keeper). Say whether autopilot is on (see "Autopilot"; "unknown" in a cloud session). Change nothing. End with a "Deferred" line: the ledger Issue and the count by
+If more than one open `wave:active` epic exists, print an ERROR naming each one (a start-claim failure; the lowest Issue number is the keeper). Change nothing. End with a "Deferred" line: the ledger Issue and the count by
 kind (see `deferred`).
 
 ## `start`
@@ -543,10 +542,7 @@ opening a custom wave in its place.
    a human removed the label or a new commit landed.
 3. **Write labels.** Change a phase label only when it differs. Adding
    `phase:plan` or `phase:build` is what dispatches the worker.
-3a. **Autopilot needs nothing from the tick.** Setting `phase:awaiting-merge`
-   (step 3) and editing the board (step 5) are what wake the `Wave autopilot`
-   workflow. Don't read `WAVE_AUTOPILOT` or call the Actions API: the cloud
-   proxy blocks it. Never merge from the tick.
+3a. **The tick never merges.** Merging belongs to the steward (see "Merging").
 3b. **Defer, don't wait.** Every brief now at `phase:blocked`, and every brief
    in the wave that `Depends on` a deferred brief (transitively), is deferred
    rather than left to hold the wave open — see "Deferral". Do this in the
@@ -588,7 +584,7 @@ opening a custom wave in its place.
    of this wave, and the stall notifications already sent.
 6. **Close.** When every brief Issue still carrying `wave:<N>` is CLOSED.
    Deferred briefs never hold the wave open; one at `phase:awaiting-merge`
-   does, until its PR merges (a human, or autopilot when it is on).
+   does, until its PR merges (a human, or the steward).
    - Check again on GitHub that each one is closed. A `phase:done` label on an
      open Issue doesn't count.
    - Tick the line of each CLOSED brief in the wave epic body (`- [x] #n`).
@@ -634,7 +630,7 @@ The wave never stops for a blocker. `tick` step 3b moves it aside and carries on
    `phase-running` and `wave:queued`; add `wave:deferred`. Its open PR (if any)
    stays open and is recorded in the ledger. When the cause is human-critical
    (Kind=`decision`, Kind=`human`, or a BLOCKED finding classed human-critical),
-   add `wave:hold` to that PR so autopilot cannot merge it and post
+   add `wave:hold` to that PR so the steward will not merge it and post
    `<!-- wave-hold auto pr=<p> -->` on it; resume and Reconcile remove the hold
    only when that marker exists, so a hold a person added stays.
    Ordinary deferrals (dependent, round cap cleared by approval) get no hold.
@@ -697,8 +693,8 @@ the operator, and GitHub does not notify anyone of their own comments, so the
    ledger if missing, Conventions), starting
    `<!-- wave-checkin blocked-since=<ISO> last-sent=<ISO|none> n=<k> -->`, always
    edited in place. When the block is first seen, write the comment with
-   `blocked-since`, `last-sent=none` and `n=0`, and send nothing: with autopilot on, the PR at `phase:awaiting-merge` may be
-   merged within minutes, and the tick cannot read `WAVE_AUTOPILOT`. Send only
+   `blocked-since`, `last-sent=none` and `n=0`, and send nothing: the steward may merge a PR at `phase:awaiting-merge`
+   within minutes. Send only
    once `blocked-since` is at least 55 minutes old. Once `n>=1`, do nothing when
    `last-sent` is under 55 minutes old (the rate check applies only after a
    check-in was sent): the
@@ -708,10 +704,8 @@ the operator, and GitHub does not notify anyone of their own comments, so the
    of work released (the brief plus every brief that waits on it, through
    `Depends on` and `wave:queued`), most first. Each ask names one concrete
    action and where to do it:
-   - a PR at `phase:awaiting-merge`: if it carries a
-     `<!-- wave-autopilot sha=<head> -->` hold comment, that comment's reason;
-     otherwise "merge PR #p" (or `wave autopilot on`, which only helps while
-     autopilot is off);
+   - a PR at `phase:awaiting-merge`: "merge PR #p" (or run
+     `/agentic-sdlc:steward`);
    - a conflict in a planned bucket: "planned wave <k>: #a conflicts with #b —
      add a `Depends on` between them, or rerun `plan --wave <k>`";
    - a `decision:needed` brief: the question, the options, the recommended
@@ -730,7 +724,7 @@ the operator, and GitHub does not notify anyone of their own comments, so the
    the same line at the top of the final report.
 4. **Change nothing else.** The check-in never answers a decision, merges,
    resumes a brief or edits a ledger row. The operator's action is picked up
-   by the paths that already exist (`tick` 1b, Reconcile, `start`, Autopilot),
+   by the paths that already exist (`tick` 1b, Reconcile, `start`, the steward),
    so the next tick carries on from there.
 5. **Clear.** When a tick finds the wave no longer totally blocked (a brief is
    moving again, or `start` opened a wave), and an open check-in comment
@@ -863,90 +857,20 @@ check of `tick` 1b before re-adding it to an active wave. The budget check of
 `tick` 1b is an operator override here: re-add it even when it goes over
 `WAVE_BUDGET_UNITS`, and print "Wave <N> over budget: <used>/<budget> units".
 
-## Autopilot
+## Merging
 
-Off by default: a human merges every PR at `phase:awaiting-merge`. When the repo
-variable `WAVE_AUTOPILOT` is `on`, the `Wave autopilot` workflow
-(the project's copy of the plugin's `templates/workflows/wave-autopilot.yml`,
-which runs `scripts/wave-autopilot.mjs` from the plugin) merges
-**every approved brief PR, whatever its labels**, so a wave runs to completion
-unattended. A candidate is any open PR to `<base>` that claims an open `brief`
-Issue, through its `feat/EPIC-<n>`/`feat/FAST-<n>` branch or a `Closes #<n>`.
-The phase label, `wave:<N>`, `wave:deferred` and `needs-human` don't count: an
-approved PR on a deferred or blocked brief merges too. The merge closes the
-Issue, and the ledger reconcile drops its row (Deferral §5). It wakes on its own
-events, not on the tick (the cloud proxy blocks the Actions API): a brief
-labelled `phase:awaiting-merge`, a `## Review`/`## Response` round comment, or
-a wave-board edit, which retries a PR held on CI or an open thread. A round
-posted as a PR **review** wakes nothing, so a deferred brief approved that way
-waits for the next such event or a manual dispatch (accepted gap).
-A PR claiming several briefs is judged once, on the union of their labels.
+A human merges every PR at `phase:awaiting-merge`, or `/agentic-sdlc:steward`
+does (`reference/steward.md`: it re-checks the round, CI and base, merges in
+merge-train order, and is capped). The tick and this protocol never merge.
 
-**The workflow merges, never an agent.** A project's Bash hook should still
-ask before any agent merge, and this protocol never calls the merge API.
-
-**What it checks again before merging**, against the PR's current head (the
-label alone is not trusted): the latest `## Review — round <k>` written by the
-login in the repo variable `WAVE_REVIEWER_LOGIN` (exact, case-insensitive, and
-an OWNER, MEMBER or COLLABORATOR; never the PR's own author; never edited
-after it was posted, since any writer can edit a comment) is APPROVE on
-the head sha, its `gatekeeper:` is PASS or n/a (or absent with no files under
-`<test paths>`), CI green by the newest-run-per-check rule (`tick`
-2.4), the PR open, not draft, based on `<base>` and mergeable, no review
-thread opened **after** the approving round left unresolved, and no `wave:hold`
-label on the PR or the brief Issue. Threads opened before the approving round
-were in front of that round when it approved, so they count as superseded:
-autopilot resolves them after the merge succeeds (a failed merge leaves them
-open) and gives the count, and any it could not resolve, in its merge comment
-(the project's agent instructions). `wave:hold` is the only label that stops a merge,
-and a human-critical deferral sets it on the PR (Deferral §2), so the "deferred
-or blocked brief merges too" rule covers ordinary deferrals only. It squash-merges with `<PR title> (#<pr>)`, pinned to the verified sha,
-reading with the job's `GITHUB_TOKEN` and merging with the PAT named by
-`wave.autopilot.merge_token_secret` (a PAT, so workflows such as
-release-please still run on the push; it has no Checks access, so it never reads). A PR that fails a
-check that won't clear on its own gets one `<!-- wave-autopilot sha=<head> -->`
-comment saying why. The normal pipeline states get no comment and are retried
-on the next event: not approved yet, approved on an older sha, draft, CI
-pending, or mergeability still computing. The merged PR
-closes its Issue and the next `tick` moves on as usual.
-
-**The reviewer login.** Autopilot trusts a review round only from
-`WAVE_REVIEWER_LOGIN`, which should be a login only the review routine holds
-credentials for. Unset or blank, it merges nothing, emits a warning and writes
-one summary line saying why. Only that login's round can supersede threads.
-Setting it to the shared owner/routine account (the login the routines post as)
-holds every brief PR with a hold comment, so autopilot never merges.
-
-**Reading the flag** works only outside the cloud routines (the proxy blocks
-`actions/variables`): `gh api repos/{owner}/{repo}/actions/variables/<flag var> --jq .value`,
-a 404 meaning off. The tick and the board never show it; a brief at
-`phase:awaiting-merge` with autopilot on carries a `wave-autopilot` comment
-when it is held.
-
-### `autopilot on|off|status`
-
-Operator only — run it from Claude Code, never from a routine.
-- `on`: refuse while `WAVE_REVIEWER_LOGIN` is unset or blank, or equals the
-  login the routines post as (case-insensitive)
-  (`gh api repos/{owner}/{repo}/actions/variables/<reviewer var> --jq .value`);
-  otherwise `gh variable set <flag var> --body on --repo <repo>`, then
-  `gh workflow run wave-autopilot.yml --ref <default branch>` once so any PR already
-  awaiting merge goes now. Print the briefs
-  at `phase:awaiting-merge` it will pick up.
-- `off`: `gh variable set <flag var> --body off --repo <repo>`. A run already
-  in flight finishes its current merge.
-- `status`: print the value, `WAVE_REVIEWER_LOGIN` and the last `Wave autopilot` run
-  (`gh run list --workflow wave-autopilot.yml --limit 1`).
-
-To hold back one PR while autopilot is on, add `wave:hold` to the PR or its
-brief Issue; remove it to release. The tick removes only a hold it placed
-itself (marked `wave-hold auto`), never one added by hand.
+To hold back one PR, add `wave:hold` to the PR or its brief Issue; remove it to
+release. The tick removes only a hold it placed itself (marked `wave-hold auto`),
+never one added by hand.
 
 ## Hard rules
 
 - Never merge, approve, push code, or edit plans, briefs or PR branches.
-  Autopilot merges belong to the `Wave autopilot` workflow; this protocol only
-  flips `WAVE_AUTOPILOT` for the operator.
+  Merges belong to the steward.
 - Never wait on a blocker. Settle an ordinary one with the recommended option
   and log it, or defer a human-critical one, and keep the rest of the wave
   moving. Never answer a human-critical decision yourself (see "Human-critical").
