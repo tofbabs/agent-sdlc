@@ -12,12 +12,31 @@ never the branch you are editing.
 
 ## The loop
 
-1. Write a brief from `templates/brief.md` into `docs/briefs/<slug>.md`. It is
-   the only document written by hand.
-2. `/agentic-sdlc:plan docs/briefs/<slug>.md` (add `--fast` for the lean lane).
-   This writes `backlog/EPIC-<n>.md` or `backlog/FAST-<n>.md`.
-3. `/agentic-sdlc:build EPIC-<n>` (or `FAST-<n> --fast`). This opens one PR.
-4. `/agentic-sdlc:review <PR-n>`. Then a human merges.
+The wave drives this repo the same way it drives a consuming project: the
+routines plan, build, review and revise, and a PR merges only after review.
+
+1. Write a brief from `templates/brief.md` as a GitHub Issue: the Issue body is
+   the brief, opening with the `Lane:` / `Depends on:` / `Conflicts with:`
+   lines (`reference/wave.md` → Brief Issue). Label it `brief` and one
+   `priority:P0..P3`. It is the only document written by hand. New briefs are
+   never files; `docs/briefs/` keeps the ones written before the switch.
+2. The wave picks it up (`/agentic-sdlc:wave start`, or the start routine). The
+   plan/build routine writes `backlog/EPIC-<issue>.md` or `FAST-<issue>.md` and
+   opens one PR to `main`.
+3. The review routine posts `Review — round <k>`; the revise routine closes its
+   findings. GitHub refuses an approval on your own PR, so the verdict lives in
+   the round comment, which is what the steward reads.
+4. The steward squash-merges an approved, green PR. Releases stay human:
+   merging the release-please PR is the gate.
+
+Wave settings live in `.claude/agentic-sdlc.json` (base `main`, gate
+`./scripts/preflight.sh`). The routines run in a cloud environment whose setup
+script is `scripts/cloud-env-setup.sh`; it installs the pinned release, never
+`main`. Install or update the routines with `/agentic-sdlc:routines install`
+from a local session.
+
+By hand, the same loop is `/agentic-sdlc:plan` → `/agentic-sdlc:build EPIC-<n>`
+→ `/agentic-sdlc:review <PR-n>` (`--fast` for the lean lane).
 
 To dogfood an **unreleased** change to the plugin itself, start a session with
 `claude --plugin-dir ./plugins/agentic-sdlc`. Never point the checked-in pin at
@@ -52,6 +71,10 @@ a branch or at the working tree.
 ## Layout
 
 See the "Repository layout" section of `CONTRIBUTING.md`. Backlog files live in
-`backlog/`, briefs in `docs/briefs/`, ADRs in `docs/adr/` (created by the
-architect on the first one-way door), and the debt ledger in
-`docs/TOOLING-DEBT.md`.
+`backlog/`, briefs in `brief` Issues (older ones in `docs/briefs/`), ADRs in `docs/adr/` (created by the
+architect on the first one-way door). Tooling debt lives in GitHub Issues, as in
+a consuming project with `debt.store: github`: every shortcut is triaged
+(`reference/debt.md`), a RAISE becomes a `type:tech-debt` sub-issue of the
+Tooling debt epic #76, a FOLLOW-UP is a comment on its origin Issue or PR, and
+known gaps come from `debt.mjs list`. Never recreate `docs/TOOLING-DEBT.md`; the
+old ledger is in git history at `8f44096`.

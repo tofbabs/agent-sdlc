@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "debt": {
+    "store": "github",
+    "epic": 76,
+    "repo": "tofbabs/agent-sdlc"
+  },
+  "review": {
+    "round_cap": 10
+  },
+  "wave": {
+    "base": "main",
+    "gate": "./scripts/preflight.sh",
+    "test_paths": [
+      "scripts/*.test.sh",
+      "scripts/*.test.mjs",
+      "scripts/fixtures/",
+      "scripts/ingest/"
+    ],
+    "human_critical": [
+      "a breaking change (feat!:) that consuming projects have to act on",
+      "a change to this repo's own .claude/settings.json permissions, hooks or plugin pin"
+    ]
+  },
+  "routines": {
+    "environment_id": null
+  }
+}
