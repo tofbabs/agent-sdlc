@@ -10,7 +10,10 @@ import { pathToFileURL } from 'node:url';
 
 export const DEFAULTS = {
   review: { round_cap: 3 },
+  // Tuning for the merge steward; `report` is where its summary goes.
+  steward: { max_merges: 3, report: 'final-output' },
   wave: {
+    parallel: 1,
     priority_labels: ['priority:P0', 'priority:P1', 'priority:P2', 'priority:P3'],
     lock_timeouts: { plan: 60, build: 240 },
     // Revise is a bot loop that should finish fast; a merge waits on a human,
@@ -75,6 +78,15 @@ function validateReview(review) {
   }
 }
 
+const STEWARD_REPORTS = ['final-output', 'coordinator'];
+
+function validateSteward(steward) {
+  if (steward === undefined) return;
+  if (!isObj(steward)) throw new ConfigError('steward', 'must be an object');
+  want('steward.max_merges', steward.max_merges, isInt, 'must be an integer >= 1');
+  want('steward.report', steward.report, (v) => STEWARD_REPORTS.includes(v), `must be one of ${STEWARD_REPORTS.join(', ')}`);
+}
+
 function validateWave(wave) {
   if (wave === undefined) return;
   if (!isObj(wave)) throw new ConfigError('wave', 'must be an object');
@@ -114,6 +126,7 @@ function validateRepoFacts(wave) {
   want('wave.base', wave.base, isStr, 'must be a branch name');
   for (const k of ['install', 'gate', 'ops_label']) want(`wave.${k}`, wave[k], orNull(isStr), 'must be a non-empty string or null');
   want('wave.test_paths', wave.test_paths, isStrList, 'must be a list of path globs');
+  want('wave.parallel', wave.parallel, isInt, 'must be an integer >= 1');
   want('wave.budget_units', wave.budget_units, isInt, 'must be an integer >= 1');
   want('wave.human_critical', wave.human_critical, isStrList, 'must be a list of strings');
   const m = wave.migrations;
@@ -175,6 +188,7 @@ function validateDebt(debt) {
 function validateShape(raw) {
   if (raw.schema !== undefined && raw.schema !== 1) throw new ConfigError('schema', 'must be 1');
   validateReview(raw.review);
+  validateSteward(raw.steward);
   validateWave(raw.wave);
   validateDebt(raw.debt);
   validateRoutines(raw.routines);
@@ -242,7 +256,9 @@ const KNOWN = {
   telemetry: true,
   review: { round_cap: true },
   debt: { store: true, epic: true, repo: true, label: true, priority_label: true },
+  steward: { max_merges: true, report: true },
   wave: {
+    parallel: true,
     priority_labels: true,
     lock_timeouts: { plan: true, build: true },
     stall_thresholds: { 'awaiting-merge': true, ci: true, revise: true },

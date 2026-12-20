@@ -218,6 +218,27 @@ for case in 'noepic|{"store":"github"}|debt.epic: is required when debt.store is
   check "debt $n: message" "$(cat "$TMP/err")" "config: $msg"
 done
 
+echo "steward and parallel keys"
+P=$(proj stewdef)
+check "no file: steward.max_merges is 3" "$(get "$P" steward.max_merges)" "3"
+check "no file: steward.report is final-output" "$(get "$P" steward.report)" "final-output"
+check "no file: wave.parallel is 1" "$(get "$P" wave.parallel)" "1"
+P=$(proj stewover); echo '{"steward":{"report":"coordinator"},"wave":{"parallel":4}}' > "$(cfg "$P")"
+check "steward.report reads back" "$(get "$P" steward.report)" "coordinator"
+check "a partial steward override keeps max_merges" "$(get "$P" steward.max_merges)" "3"
+check "wave.parallel reads back" "$(get "$P" wave.parallel)" "4"
+for case in 'report|{"steward":{"report":"slack"}}|steward.report: must be one of final-output, coordinator' \
+            'zero|{"steward":{"max_merges":0}}|steward.max_merges: must be an integer >= 1' \
+            'frac|{"steward":{"max_merges":1.5}}|steward.max_merges: must be an integer >= 1' \
+            'obj|{"steward":[]}|steward: must be an object' \
+            'par|{"wave":{"parallel":0}}|wave.parallel: must be an integer >= 1'; do
+  IFS='|' read -r n body msg <<< "$case"
+  P=$(proj "stewbad$n"); printf '%s' "$body" > "$(cfg "$P")"
+  out=$(get "$P" wave.base); rc=$?
+  check "steward $n: exits 2" "$rc" "2"
+  check "steward $n: message" "$(cat "$TMP/err")" "config: $msg"
+done
+
 echo "wave repo facts"
 P=$(proj factsdef)
 check "no file: base defaults to main" "$(get "$P" wave.base)" "main"
