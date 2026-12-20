@@ -23,7 +23,7 @@ lacks() {
   case "$got" in *"$3"*) bad "$1: '$3' unexpectedly in '$got'" ;; *) ok "$1" ;; esac
 }
 
-body() { printf 'Brief: docs/briefs/x.md\\nLane: standard\\nDepends on: %s\\nConflicts with: —' "$1"; }
+body() { printf 'Lane: standard\\nDepends on: %s\\nConflicts with: —\\n\\n## Problem\\nx\\n\\n## Scope — in\\n- y' "$1"; }
 
 EMPTY='{"issues":[{"number":20,"state":"closed","state_reason":"completed","labels":[],"body":""}]}'
 has "no open brief issues -> backlog exhausted" "$EMPTY" "backlog exhausted"
