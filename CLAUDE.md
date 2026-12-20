@@ -72,5 +72,9 @@ a branch or at the working tree.
 
 See the "Repository layout" section of `CONTRIBUTING.md`. Backlog files live in
 `backlog/`, briefs in `brief` Issues (older ones in `docs/briefs/`), ADRs in `docs/adr/` (created by the
-architect on the first one-way door), and the debt ledger in
-`docs/TOOLING-DEBT.md`.
+architect on the first one-way door). Tooling debt lives in GitHub Issues, as in
+a consuming project with `debt.store: github`: every shortcut is triaged
+(`reference/debt.md`), a RAISE becomes a `type:tech-debt` sub-issue of the
+Tooling debt epic #76, a FOLLOW-UP is a comment on its origin Issue or PR, and
+known gaps come from `debt.mjs list`. Never recreate `docs/TOOLING-DEBT.md`; the
+old ledger is in git history at `8f44096`.

@@ -172,7 +172,8 @@ one up.
 .claude/settings.json                    this repo consuming itself: pinned to the latest tag,
                                          ref moved by release-please, checked by preflight
 CLAUDE.md                                the consuming-project contract, for this repo
-backlog/  docs/TOOLING-DEBT.md           /plan and /build output when the repo builds itself
+backlog/                                 /plan and /build output when the repo builds itself
+                                         (tooling debt: Issues under epic #76, debt.store github)
 .claude/agentic-sdlc.json                this repo's wave settings (base, gate, test paths, round cap)
 docs/briefs/                             briefs written before the switch to brief Issues
 plugins/agentic-sdlc/
@@ -191,7 +192,7 @@ templates/
   hooks/lsp-preflight.sh                  SessionStart: warn when a language server is missing
   hooks/meter.sh                         Stop/SubagentStop: append a cost record (best-effort)
   hooks/settings.hooks.json              copy-in registration for the hooks above
-  TOOLING-DEBT.md                        empty ledger
+  TOOLING-DEBT.md                        empty ledger, for consuming projects on debt.store repo
   brief.md                               the input to /plan
   ADR.md                                 house format — decision, not options paper
   backlog/{EPIC,FAST}-template.md
