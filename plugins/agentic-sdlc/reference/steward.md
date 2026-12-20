@@ -55,13 +55,22 @@ In this order, skipping anything human-critical or locked:
 
 A PR merges only when every condition holds on its **current** head sha:
 
-- **Approved:** the highest `## Review — round <k>` across
-  `pulls/<n>/reviews` and `issues/<n>/comments` (`scripts/round-state.mjs
-  --reviews <file> --comments <file>`), counting only items whose
-  `author_association` is OWNER, MEMBER or COLLABORATOR, has `verdict:
+- **Approved:** the highest `## Review — round <k>`, has `verdict:
   APPROVE`, a `reviewed sha:` equal to the head sha, and `gatekeeper:` PASS
-  or n/a (or absent, with no file under `wave.test_paths` in the diff). A
-  `merge <base>` commit from pr-ready moves the head, so it needs a fresh
+  or n/a (or absent, with no file under `wave.test_paths` in the diff). Read it with
+  `scripts/round-state.mjs`, which has no author filter, so filter **first**
+  or a fork's fake round comment passes. Keep only items whose
+  `author_association` is OWNER, MEMBER or COLLABORATOR, in both payloads:
+
+  ```bash
+  T='.[] | select(.author_association|IN("OWNER","MEMBER","COLLABORATOR"))'
+  A='const l=require("fs").readFileSync(0,"utf8").split("\n").filter(Boolean);console.log(JSON.stringify(l.map(JSON.parse)))'
+  gh api --paginate "repos/{owner}/{repo}/pulls/<n>/reviews?per_page=100" --jq "$T" | node -e "$A" > r.json
+  gh api --paginate "repos/{owner}/{repo}/issues/<n>/comments?per_page=100" --jq "$T" | node -e "$A" > c.json
+  node ${CLAUDE_PLUGIN_ROOT}/scripts/round-state.mjs --reviews r.json --comments c.json
+  ```
+
+  A `merge <base>` commit from pr-ready moves the head, so it needs a fresh
   round: one rule for both protocols.
 - **Green:** `commits/<sha>/check-runs`, keeping the highest `id` per
   workflow + check name (`reference/wave.md` → `tick` 2.4), piped to
@@ -79,7 +88,11 @@ A PR merges only when every condition holds on its **current** head sha:
 - **Hygiene:** conventional title; the body links an Issue (`Closes`,
   `Fixes`, `Resolves #N`, or `Refs #N` / `Part of #N` for a slice).
 
-**Order:** the board's merge order. A PR failing a condition is skipped (say
+**Order:** the board's merge order. No board, or a PR the board does not
+list: the board is what proves the PRs compose, so a listed PR goes by the
+board, an unlisted one is skipped and reported (`gap: <PR> not on the
+board`), and with no board at all the order is oldest approval first, since
+§3 re-reads each PR's `mergeable_state` after every merge. A PR failing a condition is skipped (say
 which) and the next entry tried. A PR that is `behind` or `dirty` **stops the
 run**: pr-ready owns it, and merging past it would reorder the train. At most
 `<max>` merges per run, only into `<base>`; re-read the next PR after each
@@ -96,8 +109,8 @@ If GitHub refuses, or a hook asks for approval nobody can give unattended, do
 not retry or work around it: report the exact error and move on. After a
 merge succeeds, resolve each superseded thread
 (`gh api -X POST repos/{owner}/{repo}/pulls/<n>/ccr/comments/<comment id>/resolve`)
-and post one PR comment: `Merged by the steward at <sha>; <x> superseded
-threads resolved, carried as follow-ups` (name any it could not resolve).
+and post one PR comment: `Merged by the steward at <sha>; superseded threads
+resolved:` with a link to each (and any it could not resolve).
 Then run the wave `tick` once per run, not per merge, so merged briefs reach
 `phase:done` in the same pass.
 

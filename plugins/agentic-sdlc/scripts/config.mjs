@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url';
 
 export const DEFAULTS = {
   review: { round_cap: 3 },
-  // Tuning for the merge steward; `report` is where its summary goes.
+  // Merges are the one irreversible step, so the per-run cap defaults low.
   steward: { max_merges: 3, report: 'final-output' },
   wave: {
     parallel: 1,

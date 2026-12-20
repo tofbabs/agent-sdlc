@@ -22,6 +22,9 @@ has "$CMD" 'CLAUDE_PLUGIN_ROOT\}/reference/steward\.md' "command points at the r
   && ok "command no larger than pr-ready.md" || bad "commands/steward.md larger than pr-ready.md"
 
 has "$REF" 'OWNER, MEMBER or COLLABORATOR' "approval counts only trusted authors"
+has "$REF" 'select\(\.author_association\|IN\("OWNER","MEMBER","COLLABORATOR"\)\)' "reviews and comments filtered by author before round-state"
+has "$REF" 'filter \*\*first\*\*' "filter precedes round-state"
+has "$REF" 'unlisted one is skipped' "PR missing from board is skipped"
 has "$REF" 'reviewed sha:' "approval is pinned to the head sha"
 has "$REF" 'gatekeeper:.*PASS' "gatekeeper PASS or n/a"
 has "$REF" 'ci-state\.mjs' "CI via ci-state.mjs"
