@@ -1,7 +1,7 @@
 # FAST-75: One brief Issue format, everywhere
 
 - Outcome: `parseBriefIssue`, `templates/ISSUE_TEMPLATE/brief.md` and `templates/brief.md` all match wave.md "Brief Issue"; a body from the template passes the parser unchanged.
-- Status: TODO
+- Status: DONE
 - Artifacts: Issue #75
 
 ## Tasks
