@@ -2,6 +2,29 @@
 
 Each entry says what a consuming project must do. Usually nothing.
 
+## [0.2.16](https://github.com/tofbabs/agent-sdlc/compare/v0.2.15...v0.2.16) (2026-12-20)
+
+
+### Features
+
+* **config:** steward and parallel config keys [STORY-15-1] ([7bb6495](https://github.com/tofbabs/agent-sdlc/commit/7bb649504bb3bad94f90fd8efc603a5777bd8a3c))
+* steward, part 1: merger role, config keys, autopilot docs retired ([8f44096](https://github.com/tofbabs/agent-sdlc/commit/8f44096b520b7de42c22a1c0def4f7c6acd0fe79))
+* **steward:** steward reference and command [STORY-15-2] ([28fb0ab](https://github.com/tofbabs/agent-sdlc/commit/28fb0ab5ee09cd974daa361181f781fcd10d1ccd))
+* **wave:** retire the autopilot subcommand and its docs [STORY-15-3] ([bca86b9](https://github.com/tofbabs/agent-sdlc/commit/bca86b9c1d03f0106fd19dabfce1e954e713bd5d))
+
+
+### Bug Fixes
+
+* **routines:** let the revise routine act on an auto-decided BLOCKED finding ([#73](https://github.com/tofbabs/agent-sdlc/issues/73)) ([2b5e8cd](https://github.com/tofbabs/agent-sdlc/commit/2b5e8cd678b9a1ab4fc5a230cf10b365c1430f16))
+* **steward:** address review round 1 [EPIC-15] ([e10d0e0](https://github.com/tofbabs/agent-sdlc/commit/e10d0e01119b3537bd7baf16e705b02324016402))
+
+
+### Documentation
+
+* add EPIC-15 plan (and EPIC-16/17 stubs) ([9b651cf](https://github.com/tofbabs/agent-sdlc/commit/9b651cf37f45a4cad935b7143028f62f1a7cd75a))
+* **briefs:** steward — one merger and unblocker for the wave pipeline ([#70](https://github.com/tofbabs/agent-sdlc/issues/70)) ([b4217e7](https://github.com/tofbabs/agent-sdlc/commit/b4217e71bc75d0c82bcfba111334a04d13d3b220))
+* mark EPIC-15 stories done ([1f01c84](https://github.com/tofbabs/agent-sdlc/commit/1f01c84a5883c46e5031cc4a1858d173a967c681))
+
 ## [0.2.15](https://github.com/tofbabs/agent-sdlc/compare/v0.2.14...v0.2.15) (2026-12-14)
 
 
