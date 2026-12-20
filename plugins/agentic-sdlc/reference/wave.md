@@ -39,6 +39,7 @@ per run. In this file:
 Lane: fast | standard
 Depends on: #a #b        (or "—")
 Conflicts with: #c #d    (or "—")   ← shares hot files; never in flight together
+Effort: S | M | L | <n>  (optional; overrides the `effort:*` label)
 ```
 
 **The Issue body is the brief.** Everything after the header lines (Problem,
