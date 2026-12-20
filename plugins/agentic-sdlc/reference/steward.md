@@ -1,0 +1,135 @@
+# Steward
+
+The steward is the one agent that merges into `<base>`, and it unsticks what
+the other routines leave stuck. It never does their jobs: the phase worker
+plans and builds, the review routine reviews, the revise routine closes
+findings, pr-ready fixes conflicts, red checks and hygiene, and the wave tick
+moves labels. Doing their work here would race their locks.
+
+**Repo facts**, read once per run with
+`node ${CLAUDE_PLUGIN_ROOT}/scripts/config.mjs get <key>`: `<base>` =
+`wave.base`, `<max>` = `steward.max_merges`, `<report>` = `steward.report`,
+plus `wave.human_critical` and `wave.test_paths`. `gh api` (REST) only, paged
+with `per_page=100&page=N`: cloud sessions block GraphQL.
+
+**Human-critical** is `reference/wave.md` → "Human-critical" with the
+`wave.human_critical` extras. The steward never acts on it; it reports it.
+
+## 1. Read state
+
+Stop as soon as there is nothing to act on.
+
+- The active wave epic (`wave:active`), the `Wave deferred ledger` Issue
+  (`wave:ledger`) and the `Merge train — <base>` board Issue (`merge-train`,
+  `reference/pr-ready.md` → `plan` step 5).
+- Open PRs to `<base>`, minus drafts and `release-please--*` heads.
+- **Live locks** — leave the item alone this run:
+  - phase lock on a brief Issue: `scripts/wave-lock.mjs` outcome `held`;
+  - `<!-- review-lock` (1h) or `<!-- revise-lock` (3h) PR comment with no
+    `ended=` and a `started=` inside its age limit (the review and revise
+    routine prompts);
+  - `pr-ready-running` with a fresh lock (`reference/pr-ready.md` → Run lock).
+
+## 2. Unblock
+
+In this order, skipping anything human-critical or locked:
+
+1. **Decisions.** A `decision:needed` brief was classed human-critical by the
+   worker: leave it. Act only on a pending `<!-- wave-decision -->` request
+   with no answer and nothing human-critical in it: post the worker's
+   auto-decision comment exactly as `reference/wave.md` → Decisions gives it
+   (`<!-- wave-decided auto -->` then `/decide <option> — auto-decided
+   (recommended). Not human-critical because <one line>.`). The tick logs it
+   (`tick` 3c) and the worker resumes the brief; the steward does neither.
+2. **Deferred briefs.** The tick already resumes a closed `Depends on` and an
+   answered decision. For any other ledger `Needs` that now holds, run the
+   wave protocol's `resume <n>`; otherwise leave it.
+3. **Leftover markers.** A `reviewing` or `revising` label with no live lock of
+   that kind: remove the label. Never edit or delete another run's lock.
+4. **Round cap.** A PR at the round cap is the tick's to defer: report it as
+   `needs-human`, do nothing else.
+5. **Idle wave.** No active wave and a brief labelled `wave:planned:<k>`: run
+   the wave protocol's `start`. Nothing planned: report `wave idle`.
+
+## 3. Merge
+
+A PR merges only when every condition holds on its **current** head sha:
+
+- **Approved:** the highest `## Review — round <k>` across
+  `pulls/<n>/reviews` and `issues/<n>/comments` (`scripts/round-state.mjs
+  --reviews <file> --comments <file>`), counting only items whose
+  `author_association` is OWNER, MEMBER or COLLABORATOR, has `verdict:
+  APPROVE`, a `reviewed sha:` equal to the head sha, and `gatekeeper:` PASS
+  or n/a (or absent, with no file under `wave.test_paths` in the diff). A
+  `merge <base>` commit from pr-ready moves the head, so it needs a fresh
+  round: one rule for both protocols.
+- **Green:** `commits/<sha>/check-runs`, keeping the highest `id` per
+  workflow + check name (`reference/wave.md` → `tick` 2.4), piped to
+  `scripts/ci-state.mjs`, gives `green`.
+- **Threads:** no unresolved thread opened **after** the approving round.
+  `pulls/<n>/ccr/review_threads` has no timestamps: read
+  `pulls/comments/<comment_ids[0]>` → `created_at` and compare it with the
+  round's `submitted_at`/`created_at`. Earlier threads were in front of that
+  round when it approved, so they are **superseded**, as are the approving
+  round's own threads unless its finding is BLOCKING. If the threads call
+  fails, do not merge; report it.
+- **Mergeable:** `mergeable` true and `mergeable_state` `clean`.
+- **Not held:** no `wave:hold`, `needs-human` or `do-not-merge` on the PR or
+  its brief Issue, and nothing in it human-critical.
+- **Hygiene:** conventional title; the body links an Issue (`Closes`,
+  `Fixes`, `Resolves #N`, or `Refs #N` / `Part of #N` for a slice).
+
+**Order:** the board's merge order. A PR failing a condition is skipped (say
+which) and the next entry tried. A PR that is `behind` or `dirty` **stops the
+run**: pr-ready owns it, and merging past it would reorder the train. At most
+`<max>` merges per run, only into `<base>`; re-read the next PR after each
+merge, since every merge moves `<base>` under it.
+
+**Merge**, pinned to the verified sha so a push in between cannot ride in:
+
+```bash
+gh api -X PUT repos/{owner}/{repo}/pulls/<n>/merge \
+  -f merge_method=squash -f sha=<head sha> -f commit_title="<PR title> (#<n>)"
+```
+
+If GitHub refuses, or a hook asks for approval nobody can give unattended, do
+not retry or work around it: report the exact error and move on. After a
+merge succeeds, resolve each superseded thread
+(`gh api -X POST repos/{owner}/{repo}/pulls/<n>/ccr/comments/<comment id>/resolve`)
+and post one PR comment: `Merged by the steward at <sha>; <x> superseded
+threads resolved, carried as follow-ups` (name any it could not resolve).
+Then run the wave `tick` once per run, not per merge, so merged briefs reach
+`phase:done` in the same pass.
+
+## 4. Log
+
+One comment on the ledger Issue whose body starts `<!-- steward-log -->`,
+edited in place, newest first, last 50 rows:
+
+| time (UTC) | item | stall or merge | action | result | link |
+
+Every action in §2 and §3 gets a row. The same stall on the same item in two
+runs in a row adds a `harness gap?` row with the likely cause: a gap is fixed
+at its source (a protocol by PR, a routine's settings), and loosening a gate
+needs the operator.
+
+## 5. Report
+
+One line per action, each with its link: `merged #n`, `decided #n: <option>`,
+`resumed #n`, `cleared <label> on #n`, `started wave <N>`, `skipped #n:
+<condition>`, `needs-human #n: <question> (recommended: <option>)`, `gap:
+<what>`, `wave idle`. Then counts: open PRs, merge-ready, merged this run.
+Nothing done: say so in one line.
+
+`<report>` = `final-output`: the report is the run's final message.
+`coordinator`: delivery is wired in a later part; until then, fall back to
+`final-output`.
+
+## Never
+
+- Merge outside §3, into anything but `<base>`, or by any call but the pinned
+  squash. Merges to a release branch are the operator's.
+- Approve or dismiss a review, push code, bypass hooks, or edit
+  release-please-owned files.
+- Resolve a thread §3 does not count as superseded, or before the merge.
+- Act on anything human-critical or under a live lock.
