@@ -37,8 +37,8 @@ check "every active Issue is named, in number order" \
 '{"issues":[{"number":12,"state":"open","labels":["wave:active"],"body":""},{"number":3,"state":"open","labels":["wave:active"],"body":""}]}' \
 '{"ok":false,"error":"wave-active","issues":[3,12]}'
 
-# bodies are JSON strings, so the four lines carry literal \n escapes
-brief_body() { printf 'Brief: docs/briefs/x.md\\nLane: standard\\nDepends on: %s\\nConflicts with: —' "$1"; }
+# bodies are JSON strings, so newlines are literal \n escapes
+brief_body() { printf 'Lane: standard\\nDepends on: %s\\nConflicts with: —\\n\\n## Problem\\nx\\n\\n## Scope — in\\n- y' "$1"; }
 
 # Closing is not finishing: only a completed dependency has delivered its work,
 # and a dependency missing from the payload is unknown, so it blocks.
@@ -57,7 +57,7 @@ eligible '[1,2]'
 
 # Same payload, same wave: priority label order (from config, unlabelled last),
 # then the brief most others wait on, then the older Issue.
-cbody() { printf 'Brief: docs/briefs/x.md\\nLane: standard\\nDepends on: %s\\nConflicts with: %s' "$1" "$2"; }
+cbody() { printf 'Lane: standard\\nDepends on: %s\\nConflicts with: %s\\n\\n## Problem\\nx\\n\\n## Scope — in\\n- y' "$1" "$2"; }
 PL='"priority_labels":["priority:P0","priority:P1","priority:P2","priority:P3"]'
 sel_issues() { # $1 = conflicts-with for #10, $2 = conflicts-with for #12
   printf '{%s,"issues":[

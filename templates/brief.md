@@ -1,5 +1,7 @@
 # Feature: <name>
 
+Effort: <S | M | L, or an exact unit count>
+
 <!--
 This is the ONLY document you write by hand. Everything downstream is generated
 from it. Half a page to two pages. More and you are doing the planner's job;

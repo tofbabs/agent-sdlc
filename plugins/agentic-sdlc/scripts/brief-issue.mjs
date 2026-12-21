@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Reads the four-line body of a brief Issue. Pure: no network, no gh.
+// Reads a brief Issue body: header lines plus the Problem and Scope headings.
+// Pure: no network, no gh.
 
 const LANES = ['standard', 'fast'];
 
@@ -20,14 +21,11 @@ const refs = (value) => {
 
 const fail = (error) => ({ ok: false, error });
 
+// The body is the brief, so a body without a problem and a scope is not one;
+// the em dash in `## Scope — in` is why the match stops at the word.
+const hasHeading = (body, word) => new RegExp(`^##[ \\t]+${word}\\b`, 'm').test(body);
+
 export function parseBriefIssue(body) {
-  const brief = field(body, 'Brief');
-  if (!brief) return fail('missing-brief');
-  // The path is later handed to /plan as an argument, so it must stay a plain
-  // repo-relative markdown path.
-  if (!/^[\w.\/-]+\.md$/.test(brief) || brief.startsWith('/') || brief.split('/').includes('..')) {
-    return fail('bad-brief');
-  }
   const lane = field(body, 'Lane');
   if (lane === null || lane === '') return fail('missing-lane');
   if (!LANES.includes(lane)) return fail('unknown-lane');
@@ -39,7 +37,11 @@ export function parseBriefIssue(body) {
   if (con === null || con === '') return fail('missing-conflicts-with');
   const conflictsWith = refs(con);
   if (!conflictsWith) return fail('bad-conflicts-with');
-  return { ok: true, brief, lane, dependsOn, conflictsWith };
+  if (!hasHeading(body, 'Problem')) return fail('missing-problem');
+  if (!hasHeading(body, 'Scope')) return fail('missing-scope');
+  // Free text (S/M/L or a unit count): the budget rule interprets it, not the parser.
+  const effort = field(body, 'Effort') || null;
+  return { ok: true, lane, effort, dependsOn, conflictsWith };
 }
 
 // Either Issue may be the only one to have declared the clash, so both sides
