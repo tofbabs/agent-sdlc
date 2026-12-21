@@ -9,7 +9,8 @@ moves labels. Doing their work here would race their locks.
 **Repo facts**, read once per run with
 `node ${CLAUDE_PLUGIN_ROOT}/scripts/config.mjs get <key>`: `<base>` =
 `wave.base`, `<max>` = `steward.max_merges`, `<report>` = `steward.report`,
-plus `wave.human_critical` and `wave.test_paths`. `gh api` (REST) only, paged
+plus `wave.human_critical`, `wave.test_paths`, `review.round_cap`,
+`review.past_cap` and `review.soft_target`. `gh api` (REST) only, paged
 with `per_page=100&page=N`: cloud sessions block GraphQL.
 
 **Human-critical** is `reference/wave.md` → "Human-critical" with the
@@ -51,8 +52,13 @@ In this order, skipping anything human-critical or locked:
    as that rule says (records filtered by `author_association` as in §3) and report `lifted needs-human on #n`. Recording a
    person's answer is not acting on a human-critical case. A label that names
    no question, or an answer that leaves part of it open, stays.
-4. **Round cap.** A PR at the round cap is the tick's to defer: report it as
-   `needs-human`, do nothing else.
+4. **Round cap.** With `review.past_cap` `defer` (the default), a PR at the
+   round cap is the tick's to defer: report it as `needs-human`, do nothing
+   else. With `handoff`, a PR whose highest round is past the cap, or at it
+   with a Response, and not APPROVE is the hand-off owner's: report
+   `handoff #n round <k>` once per PR and round (the steward log has the row
+   when it was already reported) and do nothing else. It is not
+   `needs-human`, and an APPROVE from any round merges it under §3.
 5. **Idle wave.** No active wave and a brief labelled `wave:planned:<k>`: run
    the wave protocol's `start`. Nothing planned: report `wave idle`.
 
@@ -137,7 +143,11 @@ needs the operator.
 One line per action, each with its link: `merged #n`, `decided #n: <option>`,
 `resumed #n`, `cleared <label> on #n`, `lifted needs-human on #n`, `started wave <N>`, `skipped #n:
 <condition>`, `needs-human #n: <question> (recommended: <option>)`, `gap:
-<what>`, `wave idle`. Then counts: open PRs, merge-ready, merged this run.
+<what>`, `handoff #n round <k>`, `wave idle`. Then counts: open PRs, merge-ready, merged this run.
+When `review.soft_target` is set, add `past <soft_target> rounds: x of y, z%`:
+of the y PRs merged into `<base>` in the last 7 days (release PRs aside), the
+x whose highest `## Review — round <k>` (author-filtered as in §3) is above
+`soft_target`.
 Nothing done: say so in one line.
 
 `<report>` = `final-output`: the report is the run's final message.

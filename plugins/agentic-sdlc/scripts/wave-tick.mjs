@@ -1,7 +1,7 @@
 // Decides what one wave tick must change, from a pre-fetched payload (stdin, or
 // a file path argument): {wave, epic, now, stall_thresholds?, epic_comments?,
 // briefs: [{number, phase, labels, since, pr?, ci_state?, lock?, issue_state,
-// pr_state?}]}. phase is wave-classify's, lock is wave-lock's evaluate output,
+// pr_state?, handoff?}]}. phase and handoff are wave-classify's, lock is wave-lock's evaluate output,
 // pr_state is open > merged > closed across the brief's PRs.
 // Never calls gh; the command applies the result.
 import { readFileSync } from 'node:fs';
@@ -48,11 +48,14 @@ export function tick({ wave, epic, now, stall_thresholds, briefs = [], epic_comm
   const changed = new Set(label_changes.map((c) => c.issue));
   // A kept clock on a changed phase would overstate its age; a reset one on an
   // unchanged phase would hide a stall.
-  const rows = kept.map(({ number, phase, pr, since, ci_state }) => ({
-    number, phase, pr, since: changed.has(number) ? now : since, ci_state,
+  const rows = kept.map(({ number, phase, pr, since, ci_state, handoff }) => ({
+    number, phase, pr, since: changed.has(number) ? now : since, ci_state, handoff,
   }));
   const at = Date.parse(now);
-  const notices = rows.flatMap(({ number, phase, since, ci_state }) => {
+  const notices = rows.flatMap(({ number, phase, since, ci_state, handoff }) => {
+    // Past the cap under handoff the routines have stopped on purpose; its
+    // owner drives it, so a stall notice would page a human for nothing.
+    if (handoff) return [];
     const limit = limits[phase];
     const age = at - Date.parse(since);
     // A pending head is the pipeline working, not a brief waiting on anyone.

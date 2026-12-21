@@ -56,7 +56,7 @@ If the head sha moved or the reviewer hit a blocker and "needs a human", it post
 
 ## Round cap
 
-The cap is `review.round_cap` (default 3). When the rounds posted equal the cap and the last verdict is `REQUEST_CHANGES`, `/review` reports "needs a human" and posts nothing; it refuses before the reviewer is spawned, so the comment carries no cap token. A cap of 2 refuses the third round. `/build` REVISE stops at the same cap.
+The cap is `review.round_cap` (default 3). When the rounds posted equal the cap and the last verdict is `REQUEST_CHANGES`, `/review` reports "needs a human" and posts nothing; it refuses before the reviewer is spawned, so the comment carries no cap token. A cap of 2 refuses the third round. `/build` REVISE stops at the same cap. `review.past_cap` decides what the wave does with such a PR: `defer` (the default) blocks and defers its brief for a human; `handoff` keeps it on the wave for an owner outside the routines to drive to APPROVE (`reference/wave.md` → `tick` 2.4). Either way `/review`, `/build` REVISE and the routines keep refusing past the cap: the hand-off owner runs the later rounds, and they count as rounds like any other.
 
 ## Rounds 2+
 

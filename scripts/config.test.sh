@@ -119,6 +119,22 @@ for k in telemetry telemetry.share schema; do
   check "get $k message" "$(cat "$TMP/err")" "config: $k: unknown key"
 done
 
+echo "review.past_cap and review.soft_target (#93)"
+P=$(proj nofile2)
+check "no file: past_cap defaults to defer" "$(get "$P" review.past_cap)" "defer"
+check "no file: soft_target defaults to null" "$(get "$P" review.soft_target)" "null"
+P=$(proj handoff); printf '%s' '{"schema":1,"review":{"round_cap":5,"past_cap":"handoff","soft_target":3}}' > "$(cfg "$P")"
+check "configured past_cap wins" "$(get "$P" review.past_cap)" "handoff"
+check "configured soft_target wins" "$(get "$P" review.soft_target)" "3"
+check "past_cap beside round_cap: cap kept" "$(get "$P" review.round_cap)" "5"
+check "known review keys: silent" "$(cat "$TMP/err")" ""
+for v in '"park"' 1 null; do
+  bogus "pc$v" "{\"schema\":1,\"review\":{\"past_cap\":$v}}" review.past_cap 'config: review.past_cap: must be one of defer, handoff'
+done
+for v in 0 '"3"' 2.5; do
+  bogus "st$v" "{\"schema\":1,\"review\":{\"soft_target\":$v}}" review.soft_target 'config: review.soft_target: must be an integer >= 1 or null'
+done
+
 echo "coexistence with consent.mjs"
 P=$(proj consent)
 node "$S/consent.mjs" set true --cwd "$P" >/dev/null
