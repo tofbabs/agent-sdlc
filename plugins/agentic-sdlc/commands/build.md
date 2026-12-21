@@ -14,21 +14,21 @@ Execute the backlog. **Delegate all code.**
 
 ## FAST LANE
 
-`--fast` in the arguments replaces the cascade below: one branch, SOLO throughout,
-no worktrees, no navigator, gate once, one PR.
+`--fast` replaces the cascade below: one branch, SOLO throughout, no worktrees,
+no navigator, gate once, one PR.
 
 ```bash
 cat ${CLAUDE_PLUGIN_ROOT}/reference/fast-mode.md
 ```
 
-**Read it before the first coder turn** — it is the protocol.
+**Read before the first coder turn.**
 
 ---
 
 ## BASE BRANCH
 
-Everything below branches from, merges in, and opens its PR against **`<base>`** —
-the project's integration branch. Resolve it once, first:
+Everything below branches from, merges in, and opens its PR against **`<base>`**,
+the integration branch. Resolve it once, first:
 
 - A literal line `**Integration branch:** <name>` in the project's `CLAUDE.md`
   names it.
@@ -43,9 +43,10 @@ says `<base>`, substitute the resolved name — never hardcode `main` into a
 command you actually run, and name `<base>` explicitly in every agent prompt that
 needs it. Agents do not resolve it themselves.
 
-**`<gate>`**, the FULL gate, resolves the same way, once: `config.mjs get
-wave.gate`; `null` → the `**Always run before opening a PR:**` line in
-`CLAUDE.md`. Neither → stop and ask; never guess a toolchain.
+**`<gate>`**, the FULL pre-PR gate, resolves once: `config.mjs get wave.install`
+then `wave.gate`; `wave.gate` `null` → the pre-PR line `CLAUDE.md`/`AGENTS.md`
+names. Neither → ask (interactive) or `reference/wave-phase.md` §3b.4 (wave phase).
+Name `<gate>` in every agent prompt.
 
 ---
 
@@ -54,20 +55,20 @@ wave.gate`; `null` → the `**Always run before opening a PR:**` line in
 - [ ] `node ${CLAUDE_PLUGIN_ROOT}/scripts/plan-artifacts.mjs ready EPIC-<n> --base <base>` exits 0
 - [ ] No `ARCH` blocking a target story is still `OPEN`
 
-Any `OPEN` handoff on a target story → run the architect first.
+Any `OPEN` handoff → run the architect first.
 
 ---
 
 ## MODE SELECTION — per story, by where the risk is
 
-(Under `--fast` this does not run: every task is SOLO.)
+(Not under `--fast`: every task is SOLO.)
 
 ```bash
 node ${CLAUDE_PLUGIN_ROOT}/scripts/mode-select.mjs story --file backlog/EPIC-<n>.md --id <STORY-ID> [--chosen <mode>]
 ```
 
-On `fallback: true`, `cat ${CLAUDE_PLUGIN_ROOT}/reference/mode-selection.md`
-to resolve the mode. Then re-run with `--record --chosen <mode>` (keeping any
+On `fallback: true`, `cat ${CLAUDE_PLUGIN_ROOT}/reference/mode-selection.md`.
+Then re-run with `--record --chosen <mode>` (keeping any
 human override) and dispatch exactly that.
 
 ---
@@ -104,8 +105,8 @@ For each wave (stories whose depends_on have all LANDED on feat/EPIC-<n>):
             Implement <STORY-ID> in <worktree>, on branch feat/STORY-<id>. Match
             existing patterns. Block to the architect if you hit an unanticipated
             tooling or pattern decision — do not guess. Record shortcuts per
-            reference/debt.md. Commit; do NOT open a PR — this is an epic
-            wave. Report the story title and every release-please package scope
+            reference/debt.md. Gate: <gate>. Commit; do NOT open a PR — this is an
+            epic wave. Report the story title and every release-please package scope
             you touched.")
 
             **Inline the story into that prompt** — its acceptance criteria
@@ -151,7 +152,8 @@ For each wave (stories whose depends_on have all LANDED on feat/EPIC-<n>):
 When every story has landed:
 
   7. git merge origin/<base>  → resolve → FULL gate → git push -u origin feat/EPIC-<n>
-  8. Open ONE PR: feat/EPIC-<n> → <base>. Report the number. Stop.
+  8. Open ONE PR: feat/EPIC-<n> → <base>; scopes span >1 release-please package →
+     also `wave:hold` + reason (`reference/wave-phase.md` §3b.5). Report the number. Stop.
 ```
 
 Nothing but `feat/EPIC-<n>` is ever pushed. Story branches and revise branches are
@@ -232,13 +234,12 @@ Two invariants make the cascade safe, and every rule below follows from them:
   stay anchored.
 - **After any conflict resolution and after every squash landing, re-run the
   FULL gate** — `<gate>`, never a narrower test run (#73).
-- **The steward squash-merges the epic PR** under its title. One spanning several
-  release-please packages needs a merge commit: label it `wave:hold` for a human.
+- **A human or the steward squash-merges the epic PR** under its title. One
+  spanning several release-please packages needs a merge commit: step 8 labels it
+  `wave:hold`.
 
-The full #77/#74 post-mortem, the #73 gate lesson, and the release-please
-reasoning behind these rules are in
-[docs/build-rationale.md](../../../docs/build-rationale.md) — read once, not
-re-read on every `/build`.
+The #77/#74 post-mortem, the #73 gate lesson and the release-please reasoning are
+in [docs/build-rationale.md](../../../docs/build-rationale.md) — read once.
 
 ---
 
@@ -260,7 +261,7 @@ the PR comment; the coder owns only the judgment.** When the latest round says
 
 1. Agent(subagent_type: "agentic-sdlc:coder", prompt: "MODE: REVISE on PR <n> in
          ../wt-REVISE-<n>-<k>. Address EVERY finding — fix or dispute, never
-         ignore — run the full gate, commit. Do NOT push, do NOT comment on the
+         ignore — run <gate>, commit. Do NOT push, do NOT comment on the
          PR. Report each finding's ruling (FIXED/DISPUTED + one line) as a
          structured list, plus the scopes you touched.")
 
@@ -291,10 +292,10 @@ the PR comment; the coder owns only the judgment.** When the latest round says
 ```
 
 One `fix(...)` commit per round on the epic branch, for the same reason stories
-land as one commit each: the PR's history and release-please's changelog read as
-one line per unit of work, not one per increment.
+land as one commit each: the PR's history reads as one line per unit of work, not
+one per increment (the changelog sees them only on a merge commit).
 
-`APPROVE` + "Ready for human merge" → report it as such. The human still owns the
+`APPROVE` + "Ready for human merge" → report it as such. A human or the steward owns the
 merge; nothing here merges its own PR.
 
 ---
@@ -308,8 +309,7 @@ merge; nothing here merges its own PR.
 - **The model tier is the small lever; whether the agents are fresh is the big
   one.** Get freshness right first.
 
-The full cost model — why freshness beats tier, and the corrected billing
-arithmetic — is in [docs/build-rationale.md](../../../docs/build-rationale.md).
+The cost model is in [docs/build-rationale.md](../../../docs/build-rationale.md).
 
 ---
 
@@ -324,7 +324,7 @@ arithmetic — is in [docs/build-rationale.md](../../../docs/build-rationale.md)
   BRANCH TOPOLOGY. This does not apply to the hotfix path (`/build STORY-<id>`
   for a story outside any open epic): that branches from `origin/<base>` and
   squash-merges to `<base>` as usual.
-- **Never merge a PR to `<base>`.** That's the human's, after review. Landing a
+- **Never merge a PR to `<base>`** — a human or the steward does, after review. Landing a
   story into the *epic branch* is not that — it is assembling the thing the human
   will review, and the pipeline does it.
 - **Never push anything but `feat/EPIC-<n>`.** Story and revise branches are local

@@ -52,8 +52,8 @@ another story's branch.** That stacking is what #77 actually measured.
 
 #77's own fix — wait for the parent to land on `<base>` — also worked, but it
 paid for correctness with a human merge cycle per story. The epic branch buys the
-same correctness for free, and the per-story squash buys one changelog line per
-story on top.
+same correctness for free, and the per-story squash shapes the PR's history
+into one line per story.
 
 ## Why merge `origin/<base>` in early, and re-gate after every resolution
 
@@ -81,7 +81,7 @@ package gets a version bump and every other package the epic touched is silently
 missed. EPIC-5 touched four.
 
 The steward is the unattended merger, and it only squash-merges, pinned to the
-head sha (`reference/steward.md`; the guard hook allows nothing else). That is
+head sha (`reference/steward.md`, pinned by `scripts/steward-contract.test.sh`). That is
 right for the usual epic, which ships one package under the PR title. An epic
 that touches several packages needs **"Create a merge commit"** to keep each
 story's scoped landing commit, so it is labelled `wave:hold`: the steward skips

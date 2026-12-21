@@ -247,8 +247,10 @@ trade.
   here. That lane squashes *per story*, inside the epic branch. A fast run has
   no stories to land: it is one branch and one PR, squash-merged to `<base>` like
   any other. If the run touched more than one release-please package scope, it
-  needs a merge commit so each scope keeps its own commit: label it `wave:hold`
-  and leave the merge to a human, since the steward only squashes.
+  needs a merge commit so each scope keeps its own commit: when you open the PR,
+  label it `wave:hold` (`gh api -X POST repos/{owner}/{repo}/issues/<pr>/labels
+  -f 'labels[]=wave:hold'`) with a one-line reason in the body, and leave the
+  merge to a human, since the steward only squashes.
 
 ---
 

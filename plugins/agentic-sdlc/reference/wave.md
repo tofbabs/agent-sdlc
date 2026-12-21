@@ -22,6 +22,8 @@ per run. In this file:
 |---|---|---|
 | `<base>` | `wave.base` (the integration branch every brief PR targets) | `main` |
 | `<test paths>` | `wave.test_paths` (globs; a PR touching one needs the test gatekeeper) | `tests/`, `test/`, `**/e2e/`, `**/__tests__/`, `**/*.test.*`, `**/*.spec.*` |
+| `<install>` | `wave.install` (run before the gate; `null`: skip) | none |
+| `<gate>` | `wave.gate` — the **full** pre-PR gate (never a changed-only subset); `null`: the pre-PR line in the project's agent instructions | none |
 | `<budget>` | `wave.budget_units` | `32` |
 | `<ops label>` | `wave.ops_label` (`null`: no such label) | `type:ops` |
 | `<human-critical extras>` | `wave.human_critical` (appended to the list in "Human-critical") | none |

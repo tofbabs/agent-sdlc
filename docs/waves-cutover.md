@@ -17,7 +17,7 @@ missing key takes the default shown in `reference/wave.md` ("Repo facts").
   "wave": {
     "base": "staging",
     "install": "pnpm install --frozen-lockfile",
-    "gate": "pnpm typecheck && pnpm test:changed",
+    "gate": "pnpm typecheck && pnpm lint && pnpm test && pnpm build",
     "test_paths": ["tests/", "apps/*/e2e/"],
     "budget_units": 32,
     "ops_label": "type:ops",

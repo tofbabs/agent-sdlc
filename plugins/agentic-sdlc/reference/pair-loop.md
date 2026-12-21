@@ -27,7 +27,7 @@ in the worktree; you make **one call per story**:
 1. Bash (run_in_background: true — a story outlives the foreground timeout;
    a wave's PAIR stories run concurrently, one call each):
        node ${CLAUDE_PLUGIN_ROOT}/scripts/pair-run.mjs <STORY-ID> \
-         --worktree <worktree> --base <feat/EPIC-n | origin/<base>>
+         --worktree <worktree> --base <feat/EPIC-n | origin/<base>> --gate '<gate>'
 2. On exit — the JSON on stdout carries session, alternation, agent turns,
    measured cost, and the navigator's closing report (title + scopes):
      0  complete → LAND (epic), or push + `gh api repos/{owner}/{repo}/pulls -f head=… -f base=<base> -f title=…`
