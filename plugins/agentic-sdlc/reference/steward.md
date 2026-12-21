@@ -48,7 +48,7 @@ In this order, skipping anything human-critical or locked:
    that kind: remove the label. Never edit or delete another run's lock.
    A `needs-human` on an open PR or brief whose question is answered, as
    `reference/wave.md` → "Lifting `needs-human`" defines it: lift it exactly
-   as that rule says and report `lifted needs-human on #n`. Recording a
+   as that rule says (records filtered by `author_association` as in §3) and report `lifted needs-human on #n`. Recording a
    person's answer is not acting on a human-critical case. A label that names
    no question, or an answer that leaves part of it open, stays.
 4. **Round cap.** A PR at the round cap is the tick's to defer: report it as

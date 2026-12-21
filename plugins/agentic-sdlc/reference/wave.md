@@ -773,27 +773,35 @@ wave costs the whole wave.
 ### Lifting `needs-human`
 
 `needs-human` stands for one open question, the one the comment that added it
-names (a BLOCKED finding `F<j>`, a pr-ready `result=failed` cause, a pending
-decision). It comes off as soon as that question is answered, so an approved
+names: a BLOCKED finding `F<j>` in the latest `## Response`, the cause in
+pr-ready's latest `result=failed` comment, or a pending decision named in a
+one-line Issue comment. It comes off as soon as that question is answered, so an approved
 PR never waits for someone to notice a stale label. It is answered when, after
 the label went on, either:
 
 - **a person's answer is recorded** on the PR, its brief, or the Issue the
-  question pointed to: a `/decide` from an OWNER, MEMBER or COLLABORATOR
-  author, or a decision record that quotes the person's answer and says where
-  and when they gave it (an `## Owner decision` comment, a decision note on
-  the Issue a finding cites). An agent's recommendation or auto-decision never
-  answers a human-critical question; or
+  question pointed to: a writer's `/decide`, a `<!-- wave-decided -->`
+  comment, or a human-authored `## Decision — round <k> F<j>` that quotes the
+  answer. The record counts only if its author's `author_association` is
+  OWNER, MEMBER or COLLABORATOR (the filter in `reference/steward.md` §3). An
+  agent's recommendation or auto-decision never answers a human-critical
+  question; or
 - **a review round on the current head closes the finding** the label was
-  raised for (CLOSED or RESOLVED, citing that record).
+  raised for: the round re-lists it as `RESOLVED` (ADR-0005), citing the
+  Response or Decision that closed it. Only a round by an OWNER, MEMBER or
+  COLLABORATOR author counts, since `round-state.mjs` has no author filter.
 
-Whoever records the answer or posts that round removes the label in the same
-step (`gh api -X DELETE repos/{owner}/{repo}/issues/<n>/labels/needs-human`)
-and comments one line: `needs-human lifted: <question> answered in <link>`.
-The steward lifts any it finds left over (`reference/steward.md` §2). If the
-label names no question, or the answer leaves part of it open, it stays.
-Lifting it lifts nothing else: `wave:hold` comes off only through tick 1b or a
-person, and a new question gets a new label and comment.
+The label comes off in one step (`gh api -X DELETE
+repos/{owner}/{repo}/issues/<n>/labels/needs-human`) plus one line:
+`needs-human lifted: <question> answered in <link>`. Revise does it after its
+push lands, only when the Decision is a writer's `/decide`. Every other case,
+including an auto-decided finding that a later round re-lists as `RESOLVED`,
+is left to the steward sweep (`reference/steward.md` §2), the sole owner.
+The review routine and the reviewer never touch the label. If the label names
+no question, or the answer leaves part of it open, it stays. Lifting it
+lifts nothing else: `wave:hold` comes off only through Reconcile/resume
+(`tick` 1b, `start` 1c) or a person, and a new question gets a new label and
+comment.
 
 ## Decisions
 
