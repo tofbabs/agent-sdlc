@@ -12,14 +12,17 @@ cloud routines.
 
 Add the marketplace and enable the plugin, pinned to a tag:
 
+<!-- x-release-please-start-version -->
 ```bash
 claude plugin marketplace add tofbabs/agent-sdlc@v0.2.16
 claude plugin install agentic-sdlc@sanimara
 ```
+<!-- x-release-please-end -->
 
 Better, do it declaratively so the pin is checked in and reviewable. In the
 consuming project's `.claude/settings.json`:
 
+<!-- x-release-please-start-version -->
 ```json
 {
   "extraKnownMarketplaces": {
@@ -34,6 +37,7 @@ consuming project's `.claude/settings.json`:
   "enabledPlugins": { "agentic-sdlc@sanimara": true }
 }
 ```
+<!-- x-release-please-end -->
 
 Teammates are prompted to install on folder-trust. **Upgrading is a one-line diff
 to `ref`** — reviewable, revertable, and visible in `git log`.

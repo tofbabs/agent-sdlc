@@ -1,6 +1,6 @@
 # FAST-89: Keep the install version pin in docs/setup.md from going stale
 - Outcome: the tag in docs/setup.md moves with each release-please PR, with no hand edit.
-- Status: TODO
+- Status: DONE
 - Artifacts: Issue #89
 - Lane: fast — recommended fast (rubric 1): no floor fired and 0 PAIR stories, lane is fast
 
