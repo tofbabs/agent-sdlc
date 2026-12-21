@@ -3,7 +3,7 @@
 //   {comments, now, after_ref?}
 // comments are the Issue's comments (bodies or {body}), oldest first. after_ref
 // is the evidence for the marker's `after=` ref, fetched by the command:
-//   #n  → the Issue or PR: {state, state_reason?, merged?}
+//   #n  → the `issues/<n>` payload, for a PR too: {state, state_reason?, pull_request?: {merged_at}}
 //   tag → {exists}
 // Never calls gh, so a tick and a start reach the same answer from one payload.
 //
@@ -29,10 +29,10 @@ export function newestMarker(comments) {
 function refState(after, ev) {
   if (after.startsWith('#')) {
     if (!ev || typeof ev.state !== 'string') return 'unknown';
-    if (ev.merged === true) return 'holds';
+    if (ev.pull_request?.merged_at) return 'holds';
     if (ev.state !== 'closed') return 'pending';
-    // A PR closed unmerged reports no state_reason; only a merge completes it.
-    if (ev.merged === false) return 'failed';
+    // A merged PR reports no state_reason either; only merged_at completes a PR.
+    if (ev.pull_request) return 'failed';
     return ev.state_reason === 'completed' ? 'holds' : 'failed';
   }
   if (!ev || typeof ev.exists !== 'boolean') return 'unknown';
@@ -47,7 +47,9 @@ export function evaluate({ comments, now, after_ref: ev }) {
   const after = m.after && m.after !== '-' ? m.after : null;
   // A marker the tick can't check could never release itself; reporting it
   // keeps the brief from sitting in the ledger with a Needs nobody can clear.
-  if (!DATE.test(m.until ?? '') || Number.isNaN(Date.parse(`${m.until}T00:00:00Z`))) {
+  // Round-trip: Date rolls 2026-02-30 over to 2 March, which would release early.
+  const d = new Date(`${m.until}T00:00:00Z`);
+  if (!DATE.test(m.until ?? '') || Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== m.until) {
     return { ok: false, error: 'until-malformed', waiting: true, until: m.until ?? null, after };
   }
   const needs = after ? `until ${m.until} after ${after}` : `until ${m.until}`;

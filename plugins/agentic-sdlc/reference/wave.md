@@ -287,7 +287,8 @@ automatically, as follows.
    - Pool empty and no open brief carries `wave:deferred` → "Backlog
      exhausted: every brief has merged." Notify and STOP.
    - Pool empty but deferred briefs remain → "Only deferred briefs remain (see
-     ledger #L)." Notify and STOP.
+     ledger #L)." Notify and STOP. When only `Kind=wait` rows remain, the wave
+     is not blocked: say so in the status line with the earliest `until`.
    - Otherwise → "Cannot continue." List each remaining brief and what blocks it
      (unmerged dependency, a PR awaiting merge, conflict, XL needing a split).
      Notify and STOP.
@@ -407,7 +408,8 @@ opening a custom wave in its place.
    operator. Otherwise, with no active and no paused wave, run `start`. If it
    opened a wave, or STOPped with "Backlog exhausted", clear any open
    check-in (see "Blocked check-in") and STOP. If it STOPped with "Cannot
-   continue", "Only deferred briefs remain" or a conflict in a planned bucket
+   continue", "Only deferred briefs remain" (unless only `Kind=wait` rows
+   remain: clear any open check-in instead) or a conflict in a planned bucket
    ("the plan needs fixing"), run the check-in, then STOP. That list is
    exhaustive: any other STOP (a lost start claim, the step-1 gate re-check
    after winning the claim, the `result=lost` duplicate re-check in step 6,
@@ -641,7 +643,7 @@ The wave never stops for a blocker. `tick` step 3b moves it aside and carries on
    deferred brief (`Kind=dependent`, "Why" = `waiting on #d`). A blocked brief
    whose newest `<!-- wave-wait … -->` comment is newer than its latest
    `labeled phase:build` event is Kind=`wait`: read it with
-   `scripts/wave-wait.mjs` (below), "Why" = the marker comment's line of text,
+   `scripts/wave-wait.mjs` (§6, same payload), "Why" = the marker comment's line of text,
    "Needs" = the script's `needs`. If the script reports an `error`, defer it
    as Kind=`human` instead, Needs = "fix the wave-wait marker on #n". Never defer for
    `phase:ci`, `phase:revise` or `phase:awaiting-merge`: those have an actor
@@ -708,8 +710,8 @@ The wave never stops for a blocker. `tick` step 3b moves it aside and carries on
 
    A `Kind=wait` brief releases itself the same way, in the same two steps and
    under the same `Conflicts with` and budget checks, once its wait is over.
-   Fetch the brief's comments and, when the newest marker names `after=#n`,
-   that Issue (`issues/<n>`) or, for a PR, `pulls/<n>` (for `merged`); for
+   Fetch `issues/<brief>/comments` with `--paginate` (`per_page=100`) and,
+   when the newest marker names `after=#n`, `issues/<n>` (a PR too); for
    `after=<tag>`, `git/ref/tags/<tag>` (`{"exists": true}` on 200, `false` on
    404). Pipe `{comments, now, after_ref}` to
    `node ${CLAUDE_PLUGIN_ROOT}/scripts/wave-wait.mjs`. `released: true` releases
@@ -748,7 +750,8 @@ the operator, and GitHub does not notify anyone of their own comments, so the
      add a `Depends on` between them, or rerun `plan --wave <k>`";
    - a `decision:needed` brief: the question, the options, the recommended
      one, and "comment `/decide <option>` on #n";
-   - a ledger row: its `Needs` (Deferral §5), word for word;
+   - a ledger row: its `Needs` (Deferral §5), word for word, except
+     `Kind=wait` rows, which need nobody (all rows `wait`: no check-in);
    - "Cannot continue": every blocker `start` step 5 listed,
      word for word (unmerged dependency, a PR awaiting merge, conflict, XL to
      split);
