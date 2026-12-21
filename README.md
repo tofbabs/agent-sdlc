@@ -65,15 +65,50 @@ Or the lean lane, on the same commands:
                                      gate once, one PR, every shortcut in the ledger
 ```
 
-**The one blocking gate is the human.** Nothing here merges its own PR.
+**The one blocking gate is the human.** The commands never merge their own PR.
+In a wave, the steward merges only an approved, green PR, and releases stay
+with a person.
+
+## Waves: the same loop, running unattended
+
+A **brief** is a GitHub Issue (labelled `brief`, with a priority). The Issue body
+is the brief; there is no brief file. A **wave** is a set of briefs that are safe
+to build at the same time, and the wave pipeline carries each one through plan,
+build, review and revise with GitHub labels as the only state.
+
+```
+/agentic-sdlc:wave start|tick|status|pause|plan|deferred|decide|resume
+                               open a wave, advance it one step, show the board,
+                               reserve briefs for a later wave, answer decisions
+/agentic-sdlc:phase            wave worker: one plan or build phase for one brief
+/agentic-sdlc:pr-ready         conflicts, red checks and PR hygiene; keeps the
+                               merge-train board; never merges
+/agentic-sdlc:steward          the one merger: pinned squash into the base branch
+                               in merge-train order, and unsticks the wave
+/agentic-sdlc:routines         operator, local session: install, show, run, pause
+                               and resume the six cloud routines
+```
+
+Six cloud routines drive it (tick, plan/build worker, start, PR review, revise,
+pr-ready), fired by webhooks with an hourly cron as the backstop. Only what
+needs a person stops a wave: spend, production, secrets, legal or safety
+policy, irreversible data loss, or weakened auth. A brief that blocks is
+deferred into a central ledger, so the rest of the wave keeps going.
+
+Everything project-specific lives in `.claude/agentic-sdlc.json`: the base
+branch, the gate command, test paths, extra human-critical rules, the review
+round cap, and the cloud environment. See
+**[docs/waves-cutover.md](docs/waves-cutover.md)** to move a project onto the
+pipeline. This repository runs its own releases through the same loop.
 
 ## The quality dial
 
 Everything sits on one axis: **how much rigor you spend per unit of work.** You
 pick the rung — the rung decides how many agents run, how many tests are required,
 and whether decisions get written to paper. The one thing that never changes with
-the rung is that **the corners you cut are always recorded** in
-`docs/TOOLING-DEBT.md`. That is the difference between a shortcut and drift.
+the rung is that **the corners you cut are always triaged and recorded**: in
+`docs/TOOLING-DEBT.md`, or as GitHub Issues under a debt epic when
+`debt.store` is `github`. That is the difference between a shortcut and drift.
 
 From least to most rigor: **`--fast` SOLO** → **deliberate SOLO** →
 **deliberate PAIR** (ping-pong TDD) → **reviewed** (the code-reviewer gate, which
@@ -87,7 +122,7 @@ buy back tokens and output quality are in **[docs/concepts.md](docs/concepts.md)
 ## Quick install
 
 ```bash
-claude plugin marketplace add tofbabs/agent-sdlc@v0.1.1
+claude plugin marketplace add tofbabs/agent-sdlc@v0.2.16
 claude plugin install agentic-sdlc@sanimara
 ```
 
@@ -102,6 +137,7 @@ must provide, and the one-per-machine LSP requirement.
 |---|---|
 | **[docs/concepts.md](docs/concepts.md)** | The quality ladder, the two lanes, and the token-utility / output-quality story behind LSP-first navigation and `--fast` |
 | **[docs/setup.md](docs/setup.md)** | Install (declarative pin), the contract a consuming project must satisfy, what stays in the project, and the cloud routines |
+| **[docs/waves-cutover.md](docs/waves-cutover.md)** | Moving a project onto the wave pipeline: config, routines, steward |
 | **[docs/positioning.md](docs/positioning.md)** | Where this sits among other SDLC tools, and its relationship to superpowers |
 | **[CONTRIBUTING.md](CONTRIBUTING.md)** | How to propose changes, the release process, anti-drift rules, the repository layout, and the roadmap |
 
