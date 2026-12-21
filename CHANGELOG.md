@@ -2,6 +2,14 @@
 
 Each entry says what a consuming project must do. Usually nothing.
 
+## [0.2.17](https://github.com/tofbabs/agent-sdlc/compare/v0.2.16...v0.2.17) (2026-12-21)
+
+
+### Bug Fixes
+
+* **wave:** lift needs-human once the human's answer is recorded ([#86](https://github.com/tofbabs/agent-sdlc/issues/86)) ([66bbe88](https://github.com/tofbabs/agent-sdlc/commit/66bbe88f0af00b860ee29889c465788984dad0e2))
+* **wave:** one brief Issue format, parser and templates agree ([#83](https://github.com/tofbabs/agent-sdlc/issues/83)) ([551354b](https://github.com/tofbabs/agent-sdlc/commit/551354bf98c1099f4a9e88b97ac4f1e2eee8bb46))
+
 ## [0.2.16](https://github.com/tofbabs/agent-sdlc/compare/v0.2.15...v0.2.16) (2026-12-20)
 
 
