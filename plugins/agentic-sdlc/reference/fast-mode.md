@@ -177,7 +177,7 @@ escalate to the human rather than grinding.
 ### 4. Gate once, then one PR
 
 ```bash
-pnpm typecheck && pnpm lint && pnpm test && pnpm build   # or the project's claim
+<gate>                    # wave.gate, else CLAUDE.md's pre-PR line (build.md)
 git merge origin/<base>   # resolve, re-run the gate
 git push -u origin feat/FAST-<n>
 ```
@@ -244,11 +244,11 @@ trade.
   it a ledger row. That floor is what the code-reviewer relaxes everything else
   against; if it is hollow, `Mode: FAST` stops being a safe stamp.
 - Everything the deliberate lane says about **per-story squash landings** is moot
-  here. That lane squashes *per story*, inside the epic branch, so its PR carries
-  one commit per story and must be merge-committed. A fast run has no stories to
-  land: it is one branch and one PR, squash-merged to `<base>` like any
-  single-story branch. If the run touched more than one release-please package
-  scope, merge-commit it instead so each scope keeps its own commit.
+  here. That lane squashes *per story*, inside the epic branch. A fast run has
+  no stories to land: it is one branch and one PR, squash-merged to `<base>` like
+  any other. If the run touched more than one release-please package scope, it
+  needs a merge commit so each scope keeps its own commit: label it `wave:hold`
+  and leave the merge to a human, since the steward only squashes.
 
 ---
 

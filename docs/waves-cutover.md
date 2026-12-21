@@ -78,7 +78,17 @@ Delete `.claude/skills/{wave,wave-phase,pr-ready}`, and any repo-local
 `wave-autopilot.mjs` and its test. Point the project's agent instructions at
 the plugin commands.
 
-## 7. Check parity
+## 7. Move pointer briefs into their Issues
+
+The plugin reads the brief from the Issue body (`reference/wave.md` → Brief
+Issue) and refuses a body without a `## Problem` and a `## Scope` heading. A
+project whose brief Issues only point at a file (`Brief: docs/briefs/<n>.md`
+above the header lines) has every open brief refused at `start`. Before the
+first plugin `start`, paste each open brief file's text into its Issue under
+the `Lane:` / `Depends on:` / `Conflicts with:` lines. Keep the files: closed
+briefs still link to them.
+
+## 8. Check parity
 
 Run `/agentic-sdlc:wave status` and one `/agentic-sdlc:wave tick`. The board
 must match the one the old skill posted, and the tick must change no labels

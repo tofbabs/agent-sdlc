@@ -124,7 +124,7 @@ fit; you decide when.** They are not gates, and none of them override the story,
 |---|---|
 | `superpowers:test-driven-development` | SOLO mode: the story has real acceptance criteria and you're about to write implementation code. Usually worth it — the criteria *are* the test list. |
 | `superpowers:systematic-debugging` | A test fails, a check breaks, or behaviour surprises you. Before proposing a fix, not after guessing at one. Applies in every mode. |
-| `superpowers:verification-before-completion` | Before opening the PR, before committing the final increment of an epic story, and before committing a REVISE round. This repo's claim is `pnpm typecheck && pnpm lint && pnpm test && pnpm build`. |
+| `superpowers:verification-before-completion` | Before opening the PR, before committing the final increment of an epic story, and before committing a REVISE round. The claim is the gate `/build` names, else `CLAUDE.md`'s. |
 
 Announce the skill when you invoke one, and say in your report which you used.
 Skipping one you'd normally reach for is a shortcut like any other — **the ledger

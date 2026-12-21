@@ -43,6 +43,10 @@ says `<base>`, substitute the resolved name — never hardcode `main` into a
 command you actually run, and name `<base>` explicitly in every agent prompt that
 needs it. Agents do not resolve it themselves.
 
+**`<gate>`**, the FULL gate, resolves the same way, once: `config.mjs get
+wave.gate`; `null` → the `**Always run before opening a PR:**` line in
+`CLAUDE.md`. Neither → stop and ask; never guess a toolchain.
+
 ---
 
 ## PRECONDITIONS
@@ -227,12 +231,9 @@ Two invariants make the cascade safe, and every rule below follows from them:
   re-gate. Merge, never rebase, so pushed history stays stable and review threads
   stay anchored.
 - **After any conflict resolution and after every squash landing, re-run the
-  FULL gate** — `pnpm typecheck && pnpm lint && pnpm test && pnpm build`. Tests
-  alone miss a dropped brace in a type file that only `build` catches (#73).
-- **The epic PR is merge-committed, never squashed** — "Create a merge commit",
-  never "Squash and merge". Squashing collapses every story into one scope and
-  release-please then bumps exactly one package of the several an epic touched.
-  Squash stays correct for the single-story `/build STORY-<id>` path.
+  FULL gate** — `<gate>`, never a narrower test run (#73).
+- **The steward squash-merges the epic PR** under its title. One spanning several
+  release-please packages needs a merge commit: label it `wave:hold` for a human.
 
 The full #77/#74 post-mortem, the #73 gate lesson, and the release-please
 reasoning behind these rules are in
@@ -326,8 +327,6 @@ arithmetic — is in [docs/build-rationale.md](../../../docs/build-rationale.md)
 - **Never merge a PR to `<base>`.** That's the human's, after review. Landing a
   story into the *epic branch* is not that — it is assembling the thing the human
   will review, and the pipeline does it.
-- **The epic PR is merge-committed, not squashed.** Squashing costs release-please
-  every package bump but one.
 - **Never push anything but `feat/EPIC-<n>`.** Story and revise branches are local
   and are deleted after landing.
 - **One epic in flight at a time**, unless two epics provably touch disjoint
