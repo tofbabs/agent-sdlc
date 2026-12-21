@@ -155,5 +155,10 @@ for role in navigator driver; do
     || bad "$role prompt missing session --set blocked"
 done
 
+# --gate reaches the navigator's prompt so it runs the gate /build resolved.
+fresh
+FAKE_ARGV_LOG="$TMP/gate.log" run --gate 'make check' >/dev/null 2>&1
+grep -qF '(gate: `make check`)' "$TMP/gate.log" && ok "navigator prompt carries --gate" || bad "navigator prompt missing --gate"
+
 [ "$fail" -eq 0 ] || { printf '\npair-run tests failed\n' >&2; exit 1; }
 printf '\npair-run tests passed\n'

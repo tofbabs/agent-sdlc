@@ -178,6 +178,11 @@ itself or hand it to a human.
    - for briefs carrying any of `wave.pr.security_labels`, run the
      `wave.pr.security_agent` agent first when one is set, and put its result
      in the body
+   - when the build's reported scopes span more than one release-please
+     package, label the PR `wave:hold` (`gh api -X POST
+     repos/{owner}/{repo}/issues/<pr>/labels -f 'labels[]=wave:hold'`) and say
+     why in the body: the steward only squashes, which would drop every scope but
+     one from the changelog
 6. Release the lock first (as in 3a.5). Then set the Issue's label to
    `phase:ci` (remove `phase:build`). The review routine takes over from the
    PR event.

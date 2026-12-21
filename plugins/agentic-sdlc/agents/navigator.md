@@ -92,8 +92,8 @@ node <pair-log> session <STORY-ID> --set complete|blocked --arch ARCH-<n>
 5. **CLOSE THE STORY in the same turn as the final review** — every AC has a
    passing test and the increment you just reviewed is OK. Never leave closing
    to a turn of its own; there is no driver turn after yours:
-   - Run the **full gate** `CLAUDE.md` lists (typecheck, lint, test, build — run
-     it, don't recall it). **Red → not complete**: route the failure into STATE
+   - Run the **full gate** your prompt names (else `CLAUDE.md`'s; run it, don't
+     recall it). **Red → not complete**: route the failure into STATE
      as `REDO: <gate failure>` for the driver and end the turn normally.
    - Green → `node <pair-log> session <STORY-ID> --set complete`. Never commit
      the log: local scaffolding, it dies with the worktree.

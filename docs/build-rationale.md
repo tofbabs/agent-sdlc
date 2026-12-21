@@ -52,8 +52,8 @@ another story's branch.** That stacking is what #77 actually measured.
 
 #77's own fix — wait for the parent to land on `<base>` — also worked, but it
 paid for correctness with a human merge cycle per story. The epic branch buys the
-same correctness for free, and the per-story squash buys one changelog line per
-story on top.
+same correctness for free, and the per-story squash shapes the PR's history
+into one line per story.
 
 ## Why merge `origin/<base>` in early, and re-gate after every resolution
 
@@ -69,7 +69,7 @@ from a type file still passes every test and fails only at `build`, with the
 error reported at the *next* declaration rather than the damage. That is from #73
 and it still applies — the merges moved, the lesson didn't.
 
-## Why the epic PR is merge-committed, never squashed
+## Why the steward squashes the epic PR, and when a human merges it instead
 
 This is load-bearing for release-please, not a style preference, and it is
 unaffected by the per-story squashes inside the branch.
@@ -80,11 +80,13 @@ the epic PR collapses every story into one commit with one scope, so exactly one
 package gets a version bump and every other package the epic touched is silently
 missed. EPIC-5 touched four.
 
-Merge-committing preserves each story's own landing commit — which is exactly one
-scoped conventional commit per story, which is what release-please needs. Use
-**"Create a merge commit"** on the epic PR — never "Squash and merge". Squash
-stays correct for the single-story `/build STORY-<id>` path, where there is only
-one scope anyway.
+The steward is the unattended merger, and it only squash-merges, pinned to the
+head sha (`reference/steward.md`, pinned by `scripts/steward-contract.test.sh`). That is
+right for the usual epic, which ships one package under the PR title. An epic
+that touches several packages needs **"Create a merge commit"** to keep each
+story's scoped landing commit, so it is labelled `wave:hold`: the steward skips
+held PRs, and a human merges it. Squash stays correct for the single-story
+`/build STORY-<id>` path, where there is only one scope anyway.
 
 ---
 
