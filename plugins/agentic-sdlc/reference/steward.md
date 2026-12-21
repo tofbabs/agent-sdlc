@@ -46,6 +46,11 @@ In this order, skipping anything human-critical or locked:
    wave protocol's `resume <n>`; otherwise leave it.
 3. **Leftover markers.** A `reviewing` or `revising` label with no live lock of
    that kind: remove the label. Never edit or delete another run's lock.
+   A `needs-human` on an open PR or brief whose question is answered, as
+   `reference/wave.md` → "Lifting `needs-human`" defines it: lift it exactly
+   as that rule says (records filtered by `author_association` as in §3) and report `lifted needs-human on #n`. Recording a
+   person's answer is not acting on a human-critical case. A label that names
+   no question, or an answer that leaves part of it open, stays.
 4. **Round cap.** A PR at the round cap is the tick's to defer: report it as
    `needs-human`, do nothing else.
 5. **Idle wave.** No active wave and a brief labelled `wave:planned:<k>`: run
@@ -84,7 +89,8 @@ A PR merges only when every condition holds on its **current** head sha:
   fails, do not merge; report it.
 - **Mergeable:** `mergeable` true and `mergeable_state` `clean`.
 - **Not held:** no `wave:hold`, `needs-human` or `do-not-merge` on the PR or
-  its brief Issue, and nothing in it human-critical.
+  its brief Issue, and nothing in it human-critical (a question a person has
+  answered, as "Lifting `needs-human`" records it, no longer is).
 - **Hygiene:** conventional title; the body links an Issue (`Closes`,
   `Fixes`, `Resolves #N`, or `Refs #N` / `Part of #N` for a slice).
 
@@ -129,7 +135,7 @@ needs the operator.
 ## 5. Report
 
 One line per action, each with its link: `merged #n`, `decided #n: <option>`,
-`resumed #n`, `cleared <label> on #n`, `started wave <N>`, `skipped #n:
+`resumed #n`, `cleared <label> on #n`, `lifted needs-human on #n`, `started wave <N>`, `skipped #n:
 <condition>`, `needs-human #n: <question> (recommended: <option>)`, `gap:
 <what>`, `wave idle`. Then counts: open PRs, merge-ready, merged this run.
 Nothing done: say so in one line.

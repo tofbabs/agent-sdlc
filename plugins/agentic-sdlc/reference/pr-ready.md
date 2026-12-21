@@ -45,8 +45,12 @@ Take open, non-draft PRs whose base is `<base>`. Skip a PR in any of these cases
   **pr-ready itself** added the label for an infra cause (its last
   `result=failed` comment names a runner/quota failure, see step 3) and every
   required check on the head sha is now green, remove the label, comment one
-  line saying the infra cause cleared, and treat the PR as in scope. Never lift
-  a `needs-human` that another routine or a person added.
+  line saying the infra cause cleared, and treat the PR as in scope. A
+  `needs-human` that another routine or a person added, or that you added for a
+  second failed attempt or a secret, comes off only under
+  `reference/wave.md` → "Lifting `needs-human`" (its question answered): lift
+  it as that rule says and take the PR again. Never lift one that names no
+  question, and never one that names a question still unanswered.
 - **a fork's branch**, because you can't push there. Report it on the board.
 
 **needs-human keeps conflict upkeep.** The review, revise and wave routines
@@ -56,10 +60,13 @@ it would rot `dirty` while <base> moves on, and the human's eventual answer
 would land on an unmergeable branch. So a non-draft `needs-human` PR that is
 `dirty` or `behind` stays actionable for **step 2 only** (merge <base> in,
 resolve conflicts, migration-number scan, then step 4's gate and push). Don't
-fix its checks, retitle it, edit its body or touch its label. Skip it only
+fix its checks, retitle it or edit its body, and touch its label only to lift it under the answered-case rule below. Skip it only
 when your own latest `result=failed` comment on this same head sha records a
 conflict you aborted as a human case (step 2's list), or the attempt cap is
-used up on this sha. A conflict you can't resolve leaves the label on and
+used up on this sha. Once that human case is answered (`reference/wave.md` →
+"Lifting `needs-human`"), it no longer skips the PR: lift the label and resolve
+the conflict on the answer's terms, quoting the answer's link in your push
+comment. A conflict you can't resolve leaves the label on and
 adds the file and reason in the `result=failed` comment.
 
 **Wave PRs.** These are PRs that close an Issue labelled `wave:<N>`. They get
