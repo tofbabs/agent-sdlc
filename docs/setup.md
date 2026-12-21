@@ -13,7 +13,7 @@ cloud routines.
 Add the marketplace and enable the plugin, pinned to a tag:
 
 ```bash
-claude plugin marketplace add tofbabs/agent-sdlc@v0.1.1
+claude plugin marketplace add tofbabs/agent-sdlc@v0.2.16
 claude plugin install agentic-sdlc@sanimara
 ```
 
@@ -27,7 +27,7 @@ consuming project's `.claude/settings.json`:
       "source": {
         "source": "github",
         "repo": "tofbabs/agent-sdlc",
-        "ref": "v0.1.1"
+        "ref": "v0.2.16"
       }
     }
   },

@@ -65,16 +65,17 @@ Or the lean lane, on the same commands:
                                      gate once, one PR, every shortcut in the ledger
 ```
 
-**The one blocking gate is the human.** The commands never merge their own PR.
-In a wave, the steward merges only an approved, green PR, and releases stay
-with a person.
+**The one blocking gate is the human.** The build and review commands never
+merge their own PR. In a wave, only the steward merges, and only an approved,
+green PR. A person still gates the release-please merge, any PR held with
+`wave:hold`, and every human-critical decision.
 
 ## Waves: the same loop, running unattended
 
 A **brief** is a GitHub Issue (labelled `brief`, with a priority). The Issue body
 is the brief; there is no brief file. A **wave** is a set of briefs that are safe
 to build at the same time, and the wave pipeline carries each one through plan,
-build, review and revise with GitHub labels as the only state.
+build, review and revise with GitHub (labels, Issues and comments) as the only state.
 
 ```
 /agentic-sdlc:wave start|tick|status|pause|plan|deferred|decide|resume
@@ -90,26 +91,31 @@ build, review and revise with GitHub labels as the only state.
 ```
 
 Six cloud routines drive it (tick, plan/build worker, start, PR review, revise,
-pr-ready), fired by webhooks with an hourly cron as the backstop. Only what
-needs a person stops a wave: spend, production, secrets, legal or safety
-policy, irreversible data loss, or weakened auth. A brief that blocks is
-deferred into a central ledger, so the rest of the wave keeps going.
+pr-ready). Five are fired by webhooks with an hourly cron as the backstop;
+`start` runs daily and is off by default. Only what needs a person stops a
+brief, for example spend, production, secrets, a step outside the repo, legal
+or safety policy, irreversible data loss, weakened auth, or a decision with no
+recommended option (the full list is "Human-critical" in
+`plugins/agentic-sdlc/reference/wave.md`). A brief that blocks is deferred into
+a central ledger, so the rest of the wave keeps going.
 
-Wave settings live in `.claude/agentic-sdlc.json` (agent models stay on the
-`**Agent models:**` line in `CLAUDE.md`): the base
+The pipeline's per-repo settings live in `.claude/agentic-sdlc.json`: the base
 branch, the gate command, test paths, extra human-critical rules, the review
-round cap, and the cloud environment. See
+round cap, and the cloud environment (agent models stay on the
+`**Agent models:**` line in `CLAUDE.md`). See
 **[docs/waves-cutover.md](docs/waves-cutover.md)** to move a project onto the
-pipeline. This repository runs its own releases through the same loop.
+pipeline. This repository builds itself through the same loop; releases stay human.
 
 ## The quality dial
 
 Everything sits on one axis: **how much rigor you spend per unit of work.** You
 pick the rung — the rung decides how many agents run, how many tests are required,
 and whether decisions get written to paper. The one thing that never changes with
-the rung is that **the corners you cut are always triaged and recorded**: in
-`docs/TOOLING-DEBT.md`, or as GitHub Issues under a debt epic when
-`debt.store` is `github`. That is the difference between a shortcut and drift.
+the rung is that **the corners you cut are always recorded**. With the default
+`repo` store (no triage) they are appended to `docs/TOOLING-DEBT.md`. With `debt.store:
+github`, a RAISE becomes a debt Issue under a debt epic, a FOLLOW-UP is a comment
+on its origin Issue or PR, and a DROP records nothing. That is the difference
+between a shortcut and drift.
 
 From least to most rigor: **`--fast` SOLO** → **deliberate SOLO** →
 **deliberate PAIR** (ping-pong TDD) → **reviewed** (the code-reviewer gate, which
