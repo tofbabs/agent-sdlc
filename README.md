@@ -95,7 +95,8 @@ needs a person stops a wave: spend, production, secrets, legal or safety
 policy, irreversible data loss, or weakened auth. A brief that blocks is
 deferred into a central ledger, so the rest of the wave keeps going.
 
-Everything project-specific lives in `.claude/agentic-sdlc.json`: the base
+Wave settings live in `.claude/agentic-sdlc.json` (agent models stay on the
+`**Agent models:**` line in `CLAUDE.md`): the base
 branch, the gate command, test paths, extra human-critical rules, the review
 round cap, and the cloud environment. See
 **[docs/waves-cutover.md](docs/waves-cutover.md)** to move a project onto the
@@ -122,7 +123,8 @@ buy back tokens and output quality are in **[docs/concepts.md](docs/concepts.md)
 ## Quick install
 
 ```bash
-claude plugin marketplace add tofbabs/agent-sdlc@v0.2.16
+# <latest-release-tag> is the newest vX.Y.Z on the Releases page
+claude plugin marketplace add tofbabs/agent-sdlc@<latest-release-tag>
 claude plugin install agentic-sdlc@sanimara
 ```
 
