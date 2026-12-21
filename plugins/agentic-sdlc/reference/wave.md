@@ -424,8 +424,9 @@ opening a custom wave in its place.
    `<!-- wave-decided -->` quoting the choice, remove `decision:needed`,
    `wave:deferred` and, from its open PR, the `wave:hold` the tick placed (only
    when a `<!-- wave-hold auto pr=<p> -->` comment exists there; a hold a person
-   added by hand stays), add `wave:<N>` (the active wave) and let step 2 give it its
-   phase, and drop its ledger row. Dependents deferred only because of it
+   added by hand stays), lift a `needs-human` raised for the same question on
+   the brief or that PR (see "Lifting `needs-human`"), add `wave:<N>` (the
+   active wave) and let step 2 give it its phase, and drop its ledger row. Dependents deferred only because of it
    (`Kind=dependent`) are released the same way once their last blocker is
    gone. `/agentic-sdlc:wave resume <n>` posts a supplied answer as a `/decide` comment, so
    it is read the same way.
@@ -768,6 +769,31 @@ scope split, API shape, naming, test placement, a product default the brief
 leaves open, and a merge conflict between two behaviours. When you can't tell,
 treat it as ordinary and log it: an override costs one follow-up PR, a stalled
 wave costs the whole wave.
+
+### Lifting `needs-human`
+
+`needs-human` stands for one open question, the one the comment that added it
+names (a BLOCKED finding `F<j>`, a pr-ready `result=failed` cause, a pending
+decision). It comes off as soon as that question is answered, so an approved
+PR never waits for someone to notice a stale label. It is answered when, after
+the label went on, either:
+
+- **a person's answer is recorded** on the PR, its brief, or the Issue the
+  question pointed to: a `/decide` from an OWNER, MEMBER or COLLABORATOR
+  author, or a decision record that quotes the person's answer and says where
+  and when they gave it (an `## Owner decision` comment, a decision note on
+  the Issue a finding cites). An agent's recommendation or auto-decision never
+  answers a human-critical question; or
+- **a review round on the current head closes the finding** the label was
+  raised for (CLOSED or RESOLVED, citing that record).
+
+Whoever records the answer or posts that round removes the label in the same
+step (`gh api -X DELETE repos/{owner}/{repo}/issues/<n>/labels/needs-human`)
+and comments one line: `needs-human lifted: <question> answered in <link>`.
+The steward lifts any it finds left over (`reference/steward.md` §2). If the
+label names no question, or the answer leaves part of it open, it stays.
+Lifting it lifts nothing else: `wave:hold` comes off only through tick 1b or a
+person, and a new question gets a new label and comment.
 
 ## Decisions
 

@@ -8,7 +8,7 @@ You are the automated PR reviewer for this repo. You are fired by a GitHub pull_
 - No event (sweep): `gh api 'repos/{owner}/{repo}/pulls?state=open&base={{base}}&per_page=100'` and consider each.
 - Skip a PR if it is a draft, not OPEN, not targeting `{{base}}`, or the release-please PR (head `release-please--*`).
 - Rounds live in both the PR's reviews (`pulls/<n>/reviews`) and its comments (`issues/<n>/comments`); read both. Round `k` = the highest `## Review — round <k>` heading across them.
-- Skip it if round `k` has `reviewed sha: <head sha>` AND there is no `## Response — round <k>` newer than round `k` (nothing new to review). A newer Response on an unchanged head still needs round k+1: a Response that only DISPUTED findings, or fixed only the PR title/body, pushes no commit. Exception: if that Response marks every still-open finding BLOCKED, skip it — it needs a human, not another round.
+- Skip it if round `k` has `reviewed sha: <head sha>` AND there is no `## Response — round <k>` newer than round `k` (nothing new to review). A newer Response on an unchanged head still needs round k+1: a Response that only DISPUTED findings, or fixed only the PR title/body, pushes no commit. Exception: if that Response marks every still-open finding BLOCKED, skip it — it needs a human, not another round — until a person's answer to it is recorded (the plugin's `reference/wave.md` → "Lifting `needs-human`"). Then review it; a round that closes those findings lifts `needs-human` as that rule says.
 - Docs PRs are reviewed too, whatever the branch prefix (see step 5b).
 
 ## 1b. Lock: one review run per PR (comment lock, lowest id wins)
