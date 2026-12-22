@@ -14,7 +14,7 @@ Add the marketplace and enable the plugin, pinned to a tag:
 
 <!-- x-release-please-start-version -->
 ```bash
-claude plugin marketplace add tofbabs/agent-sdlc@v0.2.16
+claude plugin marketplace add tofbabs/agent-sdlc@v0.2.18
 claude plugin install agentic-sdlc@sanimara
 ```
 <!-- x-release-please-end -->
@@ -30,7 +30,7 @@ consuming project's `.claude/settings.json`:
       "source": {
         "source": "github",
         "repo": "tofbabs/agent-sdlc",
-        "ref": "v0.2.16"
+        "ref": "v0.2.18"
       }
     }
   },

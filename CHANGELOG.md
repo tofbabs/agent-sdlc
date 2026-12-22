@@ -2,6 +2,25 @@
 
 Each entry says what a consuming project must do. Usually nothing.
 
+## [0.2.18](https://github.com/tofbabs/agent-sdlc/compare/v0.2.17...v0.2.18) (2026-12-22)
+
+
+### Features
+
+* **review:** hand PRs past review.round_cap to a project owner instead of deferring ([#97](https://github.com/tofbabs/agent-sdlc/issues/97)) ([9c047d3](https://github.com/tofbabs/agent-sdlc/commit/9c047d3044e01183548c4fdd55fa3ee8b5e978f4)), closes [#93](https://github.com/tofbabs/agent-sdlc/issues/93)
+* **wave:** defer a brief that waits on time or data, and release it by itself ([#96](https://github.com/tofbabs/agent-sdlc/issues/96)) ([d7a5b7a](https://github.com/tofbabs/agent-sdlc/commit/d7a5b7a0ffc9716e1f95e68e7c6c1fa1b33a1bc6))
+
+
+### Bug Fixes
+
+* **build:** run the project's own gate and match the steward's squash merge ([#94](https://github.com/tofbabs/agent-sdlc/issues/94)) ([3a94393](https://github.com/tofbabs/agent-sdlc/commit/3a94393fcc8fa3b72cf705c7137971663809baa0))
+
+
+### Documentation
+
+* describe waves, the steward and routines in the README ([#88](https://github.com/tofbabs/agent-sdlc/issues/88)) ([2e0b1fe](https://github.com/tofbabs/agent-sdlc/commit/2e0b1fea542516ab074e09451157fbb4d66eec52))
+* keep the install version pin in docs/setup.md current ([#92](https://github.com/tofbabs/agent-sdlc/issues/92)) ([abb2a81](https://github.com/tofbabs/agent-sdlc/commit/abb2a8182d18d05f8986e5422e71f70a08ed58a4))
+
 ## [0.2.17](https://github.com/tofbabs/agent-sdlc/compare/v0.2.16...v0.2.17) (2026-12-21)
 
 
