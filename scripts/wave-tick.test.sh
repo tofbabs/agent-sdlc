@@ -61,6 +61,11 @@ pick "a stalled revise uses its own shorter threshold" \
 "$(wave '{"number":7,"phase":"revise","pr":21,"labels":["brief","wave:3","phase:revise"],"since":"2026-01-02T08:30:00Z"}')" \
 notices '[{"issue":7,"body":"<!-- wave-stall:7 phase=revise since=2026-01-02T08:30:00Z -->\nBrief #7 has been in revise for 3h 30m."}]'
 
+# A handed-off PR is driven outside the routines, so its idle time is not a stall.
+pick "a handed-off brief past its threshold yields no notice" \
+"$(wave '{"number":7,"phase":"revise","pr":21,"handoff":true,"labels":["brief","wave:3","phase:revise"],"since":"2026-01-02T08:30:00Z"}')" \
+notices '[]'
+
 # The marker is the only record of a stall, so a second tick must read it back
 # instead of commenting again every cycle.
 stalled='{"number":7,"phase":"awaiting-merge","pr":21,"labels":["brief","wave:3","phase:awaiting-merge"],"since":"2026-01-01T11:00:00Z"}'

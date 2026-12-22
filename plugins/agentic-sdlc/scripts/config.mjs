@@ -9,7 +9,11 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 export const DEFAULTS = {
-  review: { round_cap: 3 },
+  // past_cap: what a PR past round_cap gets. `defer` parks the brief for a
+  // human; `handoff` leaves it on the wave for an owner outside the routines
+  // (a project chat or coordinator) to drive to APPROVE. soft_target: the round
+  // count the steward reports the past-target merge rate against; null = none.
+  review: { round_cap: 3, past_cap: 'defer', soft_target: null },
   // Merges are the one irreversible step, so the per-run cap defaults low.
   steward: { max_merges: 3, report: 'final-output' },
   wave: {
@@ -75,7 +79,11 @@ function validateReview(review) {
   if (review.round_cap !== undefined && !isInt(review.round_cap)) {
     throw new ConfigError('review.round_cap', 'must be an integer >= 1');
   }
+  want('review.past_cap', review.past_cap, (v) => PAST_CAP.includes(v), `must be one of ${PAST_CAP.join(', ')}`);
+  want('review.soft_target', review.soft_target, orNull(isInt), 'must be an integer >= 1 or null');
 }
+
+const PAST_CAP = ['defer', 'handoff'];
 
 const STEWARD_REPORTS = ['final-output', 'coordinator'];
 
@@ -246,7 +254,7 @@ function validateOrder(epic, rawEpic) {
 const KNOWN = {
   schema: true,
   telemetry: true,
-  review: { round_cap: true },
+  review: { round_cap: true, past_cap: true, soft_target: true },
   debt: { store: true, epic: true, repo: true, label: true, priority_label: true },
   steward: { max_merges: true, report: true },
   wave: {

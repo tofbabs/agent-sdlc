@@ -65,6 +65,17 @@ AT_CAP='"issue_state":"open","plan":true,"pr":{"state":"open","merged":false,"he
 pick "an unapproved round past round_cap is blocked" "$(brief "$OVER_CAP")" phase '"blocked"'
 pick "a round at round_cap is not blocked" "$(brief "$AT_CAP")" phase '"ci"'
 
+# Under handoff the cap parks nothing: an owner outside the routines drives the
+# PR on, so it keeps its phase and is only flagged for the steward's report.
+hbrief() { printf '{"round_cap":3,"past_cap":"handoff","briefs":[{"number":7,%s}]}' "$1"; }
+AT_CAP_OPEN='"issue_state":"open","plan":true,"pr":{"state":"open","merged":false,"head_sha":"abc"},"round":{"round":3,"verdict":"REQUEST_CHANGES","sha":"abc","response":false}'
+pick "handoff: past the cap keeps its phase" "$(hbrief "$OVER_CAP")" phase '"ci"'
+pick "handoff: past the cap is flagged" "$(hbrief "$OVER_CAP")" handoff 'true'
+pick "handoff: the cap round answered is flagged" "$(hbrief "$AT_CAP")" handoff 'true'
+pick "handoff: the cap round unanswered still revises" "$(hbrief "$AT_CAP_OPEN")" phase '"revise"'
+pick "handoff: the cap round unanswered is not flagged" "$(hbrief "$AT_CAP_OPEN")" handoff 'null'
+pick "defer: past the cap carries no handoff flag" "$(brief "$OVER_CAP")" handoff 'null'
+
 # Findings nobody answered yet are the revise trigger; an answered round waits for re-review.
 UNANSWERED='"issue_state":"open","plan":true,"pr":{"state":"open","merged":false,"head_sha":"abc"},"round":{"round":1,"verdict":"REQUEST_CHANGES","sha":"abc","response":false}'
 ANSWERED='"issue_state":"open","plan":true,"pr":{"state":"open","merged":false,"head_sha":"abc"},"round":{"round":1,"verdict":"REQUEST_CHANGES","sha":"abc","response":true}'

@@ -103,7 +103,7 @@ always edited in place.
 | `phase:ci` | PR open, CI running or not yet reviewed | review routine (waits for green CI) |
 | `phase:revise` | latest round is REQUEST_CHANGES or its `gatekeeper:` line is FAIL, or CI is red | revise routine |
 | `phase:awaiting-merge` | APPROVE on the head sha, `gatekeeper:` PASS or n/a, CI green | a human merges, or the steward (see "Merging") |
-| `phase:blocked` | needs a human: a **human-critical** decision (see "Human-critical"), round cap, repeated crash, approved without the test gatekeeper on a PR touching tests. Every other "needs a human" takes the recommended option and is logged instead (see "Decisions"). Or needs only time: the build worker's `wave-wait` marker says an agent can do the next story, but not yet (`wave-phase.md` 3b). Transient: the next `tick` defers the brief (see "Deferral") | `tick` |
+| `phase:blocked` | needs a human: a **human-critical** decision (see "Human-critical"), round cap (only when `review.past_cap` is `defer`, the default), repeated crash, approved without the test gatekeeper on a PR touching tests. Every other "needs a human" takes the recommended option and is logged instead (see "Decisions"). Or needs only time: the build worker's `wave-wait` marker says an agent can do the next story, but not yet (`wave-phase.md` 3b). Transient: the next `tick` defers the brief (see "Deferral") | `tick` |
 | `phase:done` | Issue closed (its closing PR merged) | — |
 
 **Deferred brief.** Carries `wave:deferred` and **no** `wave:<N>`, phase or
@@ -517,8 +517,16 @@ opening a custom wave in its place.
         comment yet, post one. It starts `## CI failed — <short sha>` and lists the
         failing checks with their log URLs. The revise routine treats it as
         actionable.
-      - k ≥ 3 and (the round-k verdict is not APPROVE, or its `gatekeeper:` line
-        is FAIL) → `phase:blocked`, notify.
+      - k ≥ `review.round_cap` and (the round-k verdict is not APPROVE, or its
+        `gatekeeper:` line is FAIL) → `phase:blocked`, notify. Only when
+        `review.past_cap` is `defer` (the default). With `handoff`, the cap
+        changes no phase: the PR stays on the wave, is not deferred or held,
+        and the rules below give its phase as for any round. The review and
+        revise routines still refuse past the cap, so the project's hand-off
+        owner (a project chat or coordinator) drives review and revise from
+        there to APPROVE, and an APPROVE from any round reaches
+        `phase:awaiting-merge` as usual. Mark the board row's Waiting on as
+        `handoff (round <k>)`.
       - Round k is REQUEST_CHANGES, or its `gatekeeper:` line is FAIL, with no
         Response → `phase:revise`. The test gatekeeper gates approval, so a
         FAIL wins over an APPROVE verdict.
@@ -574,7 +582,8 @@ opening a custom wave in its place.
 4. **Stalls.** Notify once per condition. Record each notification in the board
    so the next run doesn't repeat it (work out step 4a's "totally blocked"
    first; while it holds, skip these notices, since the hourly check-in
-   replaces them):
+   replaces them). A PR handed off past the cap (`tick` 2.4) gets none of
+   them: the routines stopped on purpose and its owner drives it:
    - `phase:awaiting-merge` for more than 24h. Name the briefs it blocks.
    - `phase:ci` for more than 2h with no review on a green head.
    - `phase:revise` for more than 3h with no new commit.

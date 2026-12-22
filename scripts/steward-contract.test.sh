@@ -47,4 +47,8 @@ has "$REF" '<!-- steward-log -->' "in-place steward log"
 has "$REF" 'final-output' "report destination"
 has "$REF" 'ccr/comments/<comment id>/resolve' "superseded threads resolved after merge"
 
+has "$REF" 'review\.past_cap' "past-cap behaviour from config"
+has "$REF" 'handoff #n round <k>' "hand-off reported, not needs-human"
+has "$REF" 'past <soft_target> rounds: x of y, z%' "past-soft-target rate line"
+
 exit $fail
