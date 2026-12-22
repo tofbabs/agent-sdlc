@@ -42,8 +42,8 @@ In this order, skipping anything human-critical or locked:
    (`<!-- wave-decided auto -->` then `/decide <option> — auto-decided
    (recommended). Not human-critical because <one line>.`). The tick logs it
    (`tick` 3c) and the worker resumes the brief; the steward does neither.
-2. **Deferred briefs.** The tick already resumes a closed `Depends on` and an
-   answered decision. For any other ledger `Needs` that now holds, run the
+2. **Deferred briefs.** The tick already resumes a closed `Depends on`, an
+   answered decision and a `wait` whose date and ref have come. For any other ledger `Needs` that now holds, run the
    wave protocol's `resume <n>`; otherwise leave it.
 3. **Leftover markers.** A `reviewing` or `revising` label with no live lock of
    that kind: remove the label. Never edit or delete another run's lock.

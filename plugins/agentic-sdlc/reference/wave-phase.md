@@ -134,6 +134,21 @@ itself or hand it to a human.
 
 1. The plan is on `origin/feat/<id>`, or on `origin/<base>` for a brief planned
    before this convention. Read it.
+1a. **Can the next story start yet?** Find the first story not yet merged.
+   When it has a precondition that cannot hold yet and is not human-critical
+   (a date, a window of data from something an earlier slice added, a release
+   or deploy reaching an environment), don't build and don't skip with a
+   free-text comment. Check with the project's own tools when the plan names
+   one. Post `<!-- wave-wait until=<YYYY-MM-DD> after=<#n|tag|-> -->` and one
+   line on what it waits for: `until` is the earliest day it can start (UTC),
+   `after` an Issue, PR or tag that must be closed as completed, merged or
+   exist first (`-` for none). A precondition that waits on a person is not a
+   wait: it is a human-critical decision (2 below). Then release the lock
+   `result=ok`, set `phase:blocked` (remove `phase:build`), change no code
+   and stop. The tick defers the brief as Kind=`wait` and releases it with
+   `phase:build` once the wait is over, so on a released brief this check
+   runs again: if the data still isn't there, post a new marker with a later
+   `until`.
 2. Run build (`--fast` when the plan is `FAST-*`). Override the plugin's
    worktree setup when the epic branch already exists:
    `git worktree add ../wt-<id> feat/<id>`, not `-b … origin/<base>`.

@@ -103,7 +103,7 @@ always edited in place.
 | `phase:ci` | PR open, CI running or not yet reviewed | review routine (waits for green CI) |
 | `phase:revise` | latest round is REQUEST_CHANGES or its `gatekeeper:` line is FAIL, or CI is red | revise routine |
 | `phase:awaiting-merge` | APPROVE on the head sha, `gatekeeper:` PASS or n/a, CI green | a human merges, or the steward (see "Merging") |
-| `phase:blocked` | needs a human: a **human-critical** decision (see "Human-critical"), round cap (only when `review.past_cap` is `defer`, the default), repeated crash, approved without the test gatekeeper on a PR touching tests. Every other "needs a human" takes the recommended option and is logged instead (see "Decisions"). Transient: the next `tick` defers the brief (see "Deferral") | `tick` |
+| `phase:blocked` | needs a human: a **human-critical** decision (see "Human-critical"), round cap (only when `review.past_cap` is `defer`, the default), repeated crash, approved without the test gatekeeper on a PR touching tests. Every other "needs a human" takes the recommended option and is logged instead (see "Decisions"). Or needs only time: the build worker's `wave-wait` marker says an agent can do the next story, but not yet (`wave-phase.md` 3b). Transient: the next `tick` defers the brief (see "Deferral") | `tick` |
 | `phase:done` | Issue closed (its closing PR merged) | — |
 
 **Deferred brief.** Carries `wave:deferred` and **no** `wave:<N>`, phase or
@@ -133,8 +133,11 @@ log** and the `<!-- wave-checkin -->` comment (see "Blocked check-in"). Only the
 
 Kind = `decision` · `failure` (round cap / two failed attempts) · `human`
 (merged-without-closing, test-gate, dependency closed not completed) ·
-`dependent` (deferred only because it depends on a deferred brief). Needs = the
-one concrete thing that unblocks it. A resolved row is deleted, not struck out.
+`dependent` (deferred only because it depends on a deferred brief) · `wait`
+(an agent can do the rest, but not before a date or an outside event; the
+build worker's `wave-wait` marker). Needs = the
+one concrete thing that unblocks it; for `wait`, `until <date>` plus
+`after <ref>` when the marker names one. A resolved row is deleted, not struck out.
 
 A brief in a custom wave (`start --briefs`) whose dependencies have not merged
 carries `wave:<N>` and `wave:queued` and **no phase label**. No worker acts on it
@@ -250,8 +253,9 @@ automatically, as follows.
    the plan needs fixing. With no planned bucket, continue with step 2.
 1c. **Reconcile and release.** Before building the pool, run the ledger
    reconcile (Deferral §5). Then release every `Kind=dependent` brief whose
-   real `Depends on` Issues are all CLOSED as completed ("Deferral" §6) and
-   every `decision:needed` brief with an answer (`tick` 1b), into the pool. Each
+   real `Depends on` Issues are all CLOSED as completed ("Deferral" §6), every
+   `Kind=wait` brief whose wait is over (§6), and every `decision:needed`
+   brief with an answer (`tick` 1b), into the pool. Each
    then counts as an ordinary pool brief.
 2. **Pool.** Every open Issue labelled `brief` and not `wave:deferred`. An open Issue that still
    carries `phase:done` is stale: drop that label and its old `wave:<n>`, and
@@ -283,7 +287,8 @@ automatically, as follows.
    - Pool empty and no open brief carries `wave:deferred` → "Backlog
      exhausted: every brief has merged." Notify and STOP.
    - Pool empty but deferred briefs remain → "Only deferred briefs remain (see
-     ledger #L)." Notify and STOP.
+     ledger #L)." Notify and STOP. When only `Kind=wait` rows remain, the wave
+     is not blocked: say so in the status line with the earliest `until`.
    - Otherwise → "Cannot continue." List each remaining brief and what blocks it
      (unmerged dependency, a PR awaiting merge, conflict, XL needing a split).
      Notify and STOP.
@@ -403,7 +408,8 @@ opening a custom wave in its place.
    operator. Otherwise, with no active and no paused wave, run `start`. If it
    opened a wave, or STOPped with "Backlog exhausted", clear any open
    check-in (see "Blocked check-in") and STOP. If it STOPped with "Cannot
-   continue", "Only deferred briefs remain" or a conflict in a planned bucket
+   continue", "Only deferred briefs remain" (unless only `Kind=wait` rows
+   remain: clear any open check-in instead) or a conflict in a planned bucket
    ("the plan needs fixing"), run the check-in, then STOP. That list is
    exhaustive: any other STOP (a lost start claim, the step-1 gate re-check
    after winning the claim, the `result=lost` duplicate re-check in step 6,
@@ -413,7 +419,10 @@ opening a custom wave in its place.
 1b. **Resume deferred briefs.** First run the ledger reconcile (Deferral §5).
    Then every `Kind=dependent` ledger row whose brief's real `Depends on`
    Issues are all CLOSED as completed: remove `wave:deferred`, drop the row, add
-   `wave:<N>` and let step 2 give it its phase. Before adding `wave:<N>` to any
+   `wave:<N>` and let step 2 give it its phase. Every `Kind=wait` row whose
+   wait is over (Deferral §6) is released the same way, but set `phase:build`
+   on it yourself, so the build worker re-checks its precondition before it
+   codes. Before adding `wave:<N>` to any
    released or resumed brief, run the one-directional `Conflicts with` check
    (`start` step 4) against the open briefs in this wave, and check that its
    units fit in `WAVE_BUDGET_UNITS` minus the wave's current units; on a
@@ -471,7 +480,11 @@ opening a custom wave in its place.
       comment with that marker already exists on the Issue. Then take the
       recommended path (see "Decisions"): when what is left is work an agent
       can do in the repo, set `phase:build` and post a `<!-- wave-decided auto -->`
-      comment ("more agent work: <what is left>"). The relabel is newer than
+      comment ("more agent work: <what is left>"). That holds even when the
+      work has to wait for a date, a data window or a release: the build
+      worker judges whether it can start, and if it can't, it posts a
+      `wave-wait` marker and sets `phase:blocked` (`wave-phase.md` 3b), which
+      the next tick defers as Kind=`wait`. The relabel is newer than
       the marker, so this step doesn't match again. When everything left is
       human-critical (operator steps outside the repo, a production step,
       spend; see "Human-critical"), set `phase:blocked` and notify "Brief #n
@@ -636,7 +649,12 @@ The wave never stops for a blocker. `tick` step 3b moves it aside and carries on
 
 1. **Which briefs.** Each brief that is `phase:blocked` (any cause in the label
    table; a decision gets here only when it is human-critical), plus every brief in the wave whose real `Depends on` chain reaches a
-   deferred brief (`Kind=dependent`, "Why" = `waiting on #d`). Never defer for
+   deferred brief (`Kind=dependent`, "Why" = `waiting on #d`). A blocked brief
+   whose newest `<!-- wave-wait … -->` comment is newer than its latest
+   `labeled phase:build` event is Kind=`wait`: read it with
+   `scripts/wave-wait.mjs` (§6, same payload), "Why" = the marker comment's line of text,
+   "Needs" = the script's `needs`. If the script reports an `error`, defer it
+   as Kind=`human` instead, Needs = "fix the wave-wait marker on #n". Never defer for
    `phase:ci`, `phase:revise` or `phase:awaiting-merge`: those have an actor
    who is not a human, or a merge that closes the wave.
 2. **Take it off the wave.** Remove `wave:<N>`, its phase label,
@@ -646,7 +664,9 @@ The wave never stops for a blocker. `tick` step 3b moves it aside and carries on
    add `wave:hold` to that PR so the steward will not merge it and post
    `<!-- wave-hold auto pr=<p> -->` on it; resume and Reconcile remove the hold
    only when that marker exists, so a hold a person added stays.
-   Ordinary deferrals (dependent, round cap cleared by approval) get no hold.
+   Ordinary deferrals (dependent, wait, round cap cleared by approval) get no
+   hold; a `wait` brief has no PR of its own anyway, since its earlier slices
+   merged.
    The review and revise
    routines do not yet skip it (their templates do not check for it), so they
    may keep reviewing and revising a deferred PR; the ledger row still holds.
@@ -677,9 +697,12 @@ The wave never stops for a blocker. `tick` step 3b moves it aside and carries on
    - `human`, dependency closed not completed: the brief's `Depends on` line
      edited to drop or replace that Issue.
    - `decision`: an answering `/decide`.
+   - `wait`: `scripts/wave-wait.mjs` reports `released` (§6).
 
    `resume <n>` refuses, and names the unmet Needs, while that condition still
-   holds.
+   holds. A `wait` brief is the exception: the operator may know the data is
+   in early, and the build worker re-checks before it codes, so `resume`
+   releases it with `phase:build`.
 
    **Reconcile.** Run it in `tick` 1b and `start` 1c: for each ledger row whose
    Issue is CLOSED, or has lost `wave:deferred`, delete the row and strip
@@ -693,6 +716,19 @@ The wave never stops for a blocker. `tick` step 3b moves it aside and carries on
    (that alone is the test, in 1b and 1c):
    by `tick` step 1b into the active wave, or by `start` step 1c into the pool
    when no wave is active. Nobody has to act.
+
+   A `Kind=wait` brief releases itself the same way, in the same two steps and
+   under the same `Conflicts with` and budget checks, once its wait is over.
+   Fetch `issues/<brief>/comments` with `--paginate` (`per_page=100`) and,
+   when the newest marker names `after=#n`, `issues/<n>` (a PR too); for
+   `after=<tag>`, `git/ref/tags/<tag>` (`{"exists": true}` on 200, `false` on
+   404). Pipe `{comments, now, after_ref}` to
+   `node ${CLAUDE_PLUGIN_ROOT}/scripts/wave-wait.mjs`. `released: true` releases
+   it. A `failed` result (the ref closed without completing) turns the row
+   into Kind=`human` with Needs "replace the wait on #n: <failed>" and notifies
+   once. If the worker finds the precondition still unmet after release, it
+   posts a new marker with a later date, so a brief cannot loop on the same
+   day.
 
 ## Blocked check-in
 
@@ -723,7 +759,8 @@ the operator, and GitHub does not notify anyone of their own comments, so the
      add a `Depends on` between them, or rerun `plan --wave <k>`";
    - a `decision:needed` brief: the question, the options, the recommended
      one, and "comment `/decide <option>` on #n";
-   - a ledger row: its `Needs` (Deferral §5), word for word;
+   - a ledger row: its `Needs` (Deferral §5), word for word, except
+     `Kind=wait` rows, which need nobody (all rows `wait`: no check-in);
    - "Cannot continue": every blocker `start` step 5 listed,
      word for word (unmerged dependency, a PR awaiting merge, conflict, XL to
      split);
@@ -883,7 +920,8 @@ implies) before planning or building continues, and cites the comment.
 
 Read-only. Print the ledger table (create nothing), grouped: decisions first
 (these are the operator's to answer), then failures and human items, then
-dependents. For each, say what a person does next. End with the count and the
+dependents, then waits. For each, say what a person does next; for a wait,
+"nothing: returns by itself <needs>". End with the count and the
 ledger Issue link. When there are decisions, offer `/agentic-sdlc:wave decide`.
 
 ## `decide [<n>]`
