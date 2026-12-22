@@ -487,6 +487,12 @@ else
   bad "wave-classify tests failed — run scripts/wave-classify.test.sh to see which check broke"
 fi
 
+if bash "$ROOT/scripts/wave-wait.test.sh" >/dev/null 2>&1; then
+  ok "wave wait release rules hold"
+else
+  bad "wave-wait tests failed — run scripts/wave-wait.test.sh to see which check broke"
+fi
+
 if bash "$ROOT/scripts/wave-tick.test.sh" >/dev/null 2>&1; then
   ok "wave tick rules hold"
 else
