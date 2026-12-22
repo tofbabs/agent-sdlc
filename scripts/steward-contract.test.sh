@@ -25,6 +25,8 @@ has "$REF" 'OWNER, MEMBER or COLLABORATOR' "approval counts only trusted authors
 has "$REF" 'select\(\.author_association\|IN\("OWNER","MEMBER","COLLABORATOR"\)\)' "reviews and comments filtered by author before round-state"
 has "$REF" 'filter \*\*first\*\*' "filter precedes round-state"
 has "$REF" 'unlisted one is skipped' "PR missing from board is skipped"
+has "$REF" 'stale Blocked line does not hold a PR' "a board older than the approving round does not hold a PR"
+has "$REF" 'needs-human.*conflicts, base' "other board reasons still skip a PR"
 has "$REF" 'reviewed sha:' "approval is pinned to the head sha"
 has "$REF" 'gatekeeper:.*PASS' "gatekeeper PASS or n/a"
 has "$REF" 'ci-state\.mjs' "CI via ci-state.mjs"
