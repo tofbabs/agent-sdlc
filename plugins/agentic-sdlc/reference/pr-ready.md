@@ -412,6 +412,9 @@ unmergeable, so fixing it is part of the job. One per session.
    - #16 — under review (phase:ci, no round on head yet)
    - #17 — in revise (round 2: 3 findings open)
    ```
+   `updated=` is the time step 1 collected the live data, not the time the board
+   is written (the trial merge's install and gate run in between): the steward
+   compares it with each PR's approving round.
    Close the board Issue when there are no open PRs, and the next run reopens it.
 
 ## Never

@@ -104,7 +104,26 @@ A PR merges only when every condition holds on its **current** head sha:
 list: the board is what proves the PRs compose, so a listed PR goes by the
 board, an unlisted one is skipped and reported (`gap: <PR> not on the
 board`), and with no board at all the order is oldest approval first, since
-§3 re-reads each PR's `mergeable_state` after every merge. A PR failing a condition is skipped (say
+§3 re-reads each PR's `mergeable_state` after every merge.
+
+**A stale Blocked line does not hold a PR.** The board is rebuilt only by
+pr-ready (hourly and on PR pushes), and an approving round posts neither, so a
+PR approved after the board's `updated=` is still listed as "in revise",
+"under review" or "approval stale". Those reasons are what the conditions above
+re-derive from the PR itself, so when the board is older than the PR's approving
+round, a Blocked line for **only** one of them is ignored and the PR is judged
+by the conditions alone, unless `wave.migrations.pattern` is set and the PR
+touches the migrations dir: only the board's trial merge compares open PRs'
+migration numbers with each other, so that PR keeps waiting for a fresh board.
+Any other board reason (`needs-human`, conflicts, base
+red, migration collision, "#a conflicts with #b after #b lands") still skips it,
+and so does a board newer than the approving round. Such a PR was not in the
+board's trial merge, so it goes after the board's ready PRs, oldest approval
+first, and every condition above is still required on its head sha, including
+`mergeable_state` `clean` after each merge. Report it as `merged #n (board
+stale)`.
+
+A PR failing a condition is skipped (say
 which) and the next entry tried. A PR that is `behind` or `dirty` **stops the
 run**: pr-ready owns it, and merging past it would reorder the train. At most
 `<max>` merges per run, only into `<base>`; re-read the next PR after each
