@@ -9,7 +9,7 @@ moves labels. Doing their work here would race their locks.
 **Repo facts**, read once per run with
 `node ${CLAUDE_PLUGIN_ROOT}/scripts/config.mjs get <key>`: `<base>` =
 `wave.base`, `<max>` = `steward.max_merges`, `<report>` = `steward.report`,
-plus `wave.human_critical`, `debt.epic`, `wave.test_paths`, `review.round_cap`,
+plus `wave.human_critical`, `debt.epic`, `wave.ops_label`, `wave.test_paths`, `review.round_cap`,
 `review.past_cap` and `review.soft_target`. `gh api` (REST) only, paged
 with `per_page=100&page=N`: cloud sessions block GraphQL.
 
@@ -170,10 +170,14 @@ even when nothing merged, close what is finished and still open, at most 10:
   `wave:deferred`, or it was reopened after that merge.
 
 Comment with the evidence, then close as `completed`. When the code merged and
-something is still to do, report `open #n: <what is left>` and leave it, and
-post one `<!-- steward-open pr=<p> -->` comment on the Issue naming what is
-left. Report again only when the Issue's `updated_at` is newer than that
-comment, so the steward log's 50-row window does not decide it. The cap of 10
+something is still to do, report `open #n: <what is left>` and leave it. Post
+one `<!-- steward-open pr=<p> -->` comment on the Issue naming what is left,
+only when none for that `pr=<p>` exists yet. Report it again only on a change
+that is not the steward's own: a comment newer than the marker that does not
+carry it, a newer `labeled` or `reopened` event, or a newly merged PR that
+references the Issue (a new `pr=<p>`). Never compare `updated_at`: posting the
+marker moves it, so the Issue would look changed on every run. This, not the
+steward log's 50-row window, decides it. The cap of 10
 closes and the 7-day window are fixed, not config keys.
 
 ## 5. Log
