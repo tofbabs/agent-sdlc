@@ -17,7 +17,8 @@
 //
 // Exit codes: 0 complete · 10 blocked on an ARCH · 6 de-escalate (the navigator
 // rejected nothing across N alternations; /build hands the story to SOLO) · 4
-// alternation cap · 5 a turn failed (stderr says which; re-run to resume) · 2 usage.
+// alternation cap · 5 a turn failed (stderr says which; re-run to resume) · 7 this
+// environment refuses the turns' tool calls (/build drives the pair in-session) · 2 usage.
 //
 // Zero dependencies, Node 22.
 
@@ -92,6 +93,15 @@ const PROMPTS = {
   driver: (drafts) =>
     `PAIR driver turn on ${storyId}. You are already in the story worktree; stay in it. Your only read of the pair log is \`node ${PAIR_LOG} read ${storyId} --role driver\` (bounded: STATE, last 2 entries, last commit); open source files as you need them. Make the failing tests pass, implementing only what they demand; commit. Write the turn entry to ${drafts}/entry.md with the Write tool, then run exactly one Bash call: \`node ${PAIR_LOG} append ${storyId} --role driver --from ${drafts}/entry.md\`. No pipes, no heredocs, no $VARS in that command. Blocked → \`node ${PAIR_LOG} session ${storyId} --set blocked --arch ARCH-<n>\`. Then stop.`,
 }
+
+// A stray refusal (one heredoc, retried in an allowed shape) is routine, so a denial
+// alone proves nothing. A denied turn that also left no commit, no verdict and no
+// closing state got no work through, and every re-run would be refused the same way.
+const head = () => spawnSync('git', ['rev-parse', '-q', '--verify', 'HEAD'], { cwd, encoding: 'utf8' }).stdout.trim()
+const wasRefused = (turn, s) =>
+  turn.denied.length > 0 &&
+  s.session === 'active' &&
+  (s.next === turn.role || (turn.head === head() && s.rejections === turn.rejections))
 
 const totals = { turns: 0, cost_usd: 0 }
 let lastNavigatorReport = ''
@@ -168,9 +178,10 @@ const runTurn = (role) => {
   }
   if (role === 'navigator') lastNavigatorReport = String(out.result || '')
   process.stderr.write(`pair-run: ${storyId} ${role} done ($${cost.toFixed(2)})\n`)
+  return denied_tools
 }
 
-const finish = (code, s) => {
+const finish = (code, s, extra = {}) => {
   process.stdout.write(
     `${JSON.stringify(
       {
@@ -182,6 +193,7 @@ const finish = (code, s) => {
         agent_turns: totals.turns,
         cost_usd: Number(totals.cost_usd.toFixed(4)),
         navigator_report: lastNavigatorReport.slice(-REPORT_MAX_CHARS),
+        ...extra,
       },
       null,
       2,
@@ -195,12 +207,19 @@ for (;;) {
   const s = status()
   if (s.session === 'complete') finish(0, s)
   if (s.session === 'blocked') finish(10, s)
+  if (ran && wasRefused(ran, s)) {
+    process.stderr.write(
+      `pair-run: ${ran.role} turn was refused ${ran.denied.join(', ')} and landed nothing. Headless turns are not ` +
+        'permitted here: continue with HEADLESS REFUSED in reference/pair-loop.md; do not re-run or widen permissions.\n',
+    )
+    finish(7, s, { denied_role: ran.role, denied_tools: [...new Set(ran.denied)] })
+  }
   if (s.deescalate === 'yes') finish(6, s)
   // A turn that exits cleanly but never appends leaves `next` unchanged; without
   // this the loop would re-spawn the same role forever at full price.
-  if (ran && s.next === ran) die(5, `${ran} turn made no pair-log entry — inspect, then re-run to resume`)
+  if (ran && s.next === ran.role) die(5, `${ran.role} turn made no pair-log entry — inspect, then re-run to resume`)
   const [n, cap] = s.alternation.split('/').map(Number)
   if (s.next === 'navigator' && n >= cap) finish(4, s)
-  runTurn(s.next)
-  ran = s.next
+  const before = { role: s.next, head: head(), rejections: s.rejections }
+  ran = { ...before, denied: runTurn(s.next) }
 }
