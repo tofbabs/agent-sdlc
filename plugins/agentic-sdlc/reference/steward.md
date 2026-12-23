@@ -9,7 +9,7 @@ moves labels. Doing their work here would race their locks.
 **Repo facts**, read once per run with
 `node ${CLAUDE_PLUGIN_ROOT}/scripts/config.mjs get <key>`: `<base>` =
 `wave.base`, `<max>` = `steward.max_merges`, `<report>` = `steward.report`,
-plus `wave.human_critical`, `wave.test_paths`, `review.round_cap`,
+plus `wave.human_critical`, `debt.epic`, `wave.test_paths`, `review.round_cap`,
 `review.past_cap` and `review.soft_target`. `gh api` (REST) only, paged
 with `per_page=100&page=N`: cloud sessions block GraphQL.
 
@@ -150,21 +150,31 @@ Then run the wave `tick` once per run, not per merge, so merged briefs reach
 GitHub closes only what a merged PR says `Closes`. Every run, after §3 and
 even when nothing merged, close what is finished and still open, at most 10:
 
-- **Epics:** `type:epic`, none of `wave`/`wave:ledger`/`merge-train`, at least
-  one sub-issue, and every sub-issue closed as `completed`, read and counted
-  as in `reference/wave.md` → `tick` step 6. This also covers epics whose last
+- **Epics:** `type:epic`, none of `wave`/`wave:ledger`/`merge-train`, not the
+  debt epic (`debt.epic`, the standing container for `type:tech-debt`
+  sub-issues: closing it would orphan later debt), at least one sub-issue, and
+  every sub-issue closed as `completed`, read and counted as in
+  `reference/wave.md` → `tick` step 6. This also covers epics whose last
   sub-issue closed outside a wave.
 - **Issues a PR only referenced:** an Issue named by `Refs #N` or `Part of #N`
-  in a PR merged into `<base>` in the last 7 days. Close it only when you can
-  show that everything it asks for is done: read its body and comments, check
-  each item on `<base>`, and check each step outside the repo where you can
-  see it. Leave it when any item is unchecked or undone, an open PR names it,
-  it carries `decision:needed` or `wave:deferred`, or it was reopened after
-  that merge.
+  in a PR merged into `<base>` in the last 7 days. Never one labelled `brief`,
+  `wave:<n>`, `wave:queued`, `<ops label>` or any `phase:*`: the wave tick
+  owns briefs (`tick` 2.2/2.3, which sets `phase:build` between parts and
+  never `phase:done` on a `Part of`), and ops Issues close on recorded
+  evidence per `reference/wave.md` → Conventions. For any other Issue, close it
+  only when every item it asks for is shown done on `<base>`: read its body
+  and comments and check each item there. An item that is human-critical, or a
+  step outside the repo that no OWNER, MEMBER or COLLABORATOR comment records
+  as done, is not shown done: report it. Leave the Issue when any item is
+  unchecked or undone, an open PR names it, it carries `decision:needed` or
+  `wave:deferred`, or it was reopened after that merge.
 
 Comment with the evidence, then close as `completed`. When the code merged and
-something is still to do, report `open #n: <what is left>` and leave it; the
-log stops a second report until the Issue or its PRs change.
+something is still to do, report `open #n: <what is left>` and leave it, and
+post one `<!-- steward-open pr=<p> -->` comment on the Issue naming what is
+left. Report again only when the Issue's `updated_at` is newer than that
+comment, so the steward log's 50-row window does not decide it. The cap of 10
+closes and the 7-day window are fixed, not config keys.
 
 ## 5. Log
 
