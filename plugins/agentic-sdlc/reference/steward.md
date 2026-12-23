@@ -18,7 +18,7 @@ with `per_page=100&page=N`: cloud sessions block GraphQL.
 
 ## 1. Read state
 
-Stop as soon as there is nothing to act on.
+With nothing to unblock or merge, go straight to §4.
 
 - The active wave epic (`wave:active`), the `Wave deferred ledger` Issue
   (`wave:ledger`) and the `Merge train — <base>` board Issue (`merge-train`,
@@ -145,22 +145,44 @@ resolved:` with a link to each (and any it could not resolve).
 Then run the wave `tick` once per run, not per merge, so merged briefs reach
 `phase:done` in the same pass.
 
-## 4. Log
+## 4. Close finished Issues
+
+GitHub closes only what a merged PR says `Closes`. Every run, after §3 and
+even when nothing merged, close what is finished and still open, at most 10:
+
+- **Epics:** `type:epic`, none of `wave`/`wave:ledger`/`merge-train`, at least
+  one sub-issue, and every sub-issue closed as `completed`, read and counted
+  as in `reference/wave.md` → `tick` step 6. This also covers epics whose last
+  sub-issue closed outside a wave.
+- **Issues a PR only referenced:** an Issue named by `Refs #N` or `Part of #N`
+  in a PR merged into `<base>` in the last 7 days. Close it only when you can
+  show that everything it asks for is done: read its body and comments, check
+  each item on `<base>`, and check each step outside the repo where you can
+  see it. Leave it when any item is unchecked or undone, an open PR names it,
+  it carries `decision:needed` or `wave:deferred`, or it was reopened after
+  that merge.
+
+Comment with the evidence, then close as `completed`. When the code merged and
+something is still to do, report `open #n: <what is left>` and leave it; the
+log stops a second report until the Issue or its PRs change.
+
+## 5. Log
 
 One comment on the ledger Issue whose body starts `<!-- steward-log -->`,
 edited in place, newest first, last 50 rows:
 
 | time (UTC) | item | stall or merge | action | result | link |
 
-Every action in §2 and §3 gets a row. The same stall on the same item in two
+Every action in §2, §3 and §4 gets a row. The same stall on the same item in two
 runs in a row adds a `harness gap?` row with the likely cause: a gap is fixed
 at its source (a protocol by PR, a routine's settings), and loosening a gate
 needs the operator.
 
-## 5. Report
+## 6. Report
 
 One line per action, each with its link: `merged #n`, `decided #n: <option>`,
-`resumed #n`, `cleared <label> on #n`, `lifted needs-human on #n`, `started wave <N>`, `skipped #n:
+`resumed #n`, `cleared <label> on #n`,
+`closed #n: <evidence>`, `open #n: <what is left>`, `lifted needs-human on #n`, `started wave <N>`, `skipped #n:
 <condition>`, `needs-human #n: <question> (recommended: <option>)`, `gap:
 <what>`, `handoff #n round <k>`, `wave idle`. Then counts: open PRs, merge-ready, merged this run.
 When `review.soft_target` is set, add `past <soft_target> rounds: x of y, z%`:
