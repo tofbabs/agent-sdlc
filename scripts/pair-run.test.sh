@@ -86,6 +86,16 @@ for role in navigator driver; do
       && ok "refused $role ($how) exits 7 and names what was refused" || bad "refused $role ($how): code $code $out"
   done
 done
+# Work that landed despite a refusal keeps its own exit: an unlogged commit resumes
+# on a re-run (5), and a recorded rejection carries on, here to the cap (4).
+while read -r role how want; do
+  fresh
+  out=$(FAKE_REFUSED_ROLE=$role FAKE_REFUSED=$how FAKE_COMPLETE_AT=99 run 2>/dev/null); code=$?
+  [ $code -eq $want ] && ok "refused $role ($how) exits $want, not 7" || bad "refused $role ($how): code $code $out"
+done <<'CASES'
+driver committed 5
+navigator rejected 4
+CASES
 
 # 5. The cap stops the loop before a 21st navigator turn.
 fresh

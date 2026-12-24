@@ -101,7 +101,8 @@ const head = () => spawnSync('git', ['rev-parse', '-q', '--verify', 'HEAD'], { c
 const wasRefused = (turn, s) =>
   turn.denied.length > 0 &&
   s.session === 'active' &&
-  (s.next === turn.role || (turn.head === head() && s.rejections === turn.rejections))
+  turn.head === head() &&
+  (s.next === turn.role || s.rejections === turn.rejections)
 
 const totals = { turns: 0, cost_usd: 0 }
 let lastNavigatorReport = ''

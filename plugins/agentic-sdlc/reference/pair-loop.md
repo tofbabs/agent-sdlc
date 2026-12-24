@@ -66,6 +66,9 @@ a settings edit): that choice is the human's. Instead:
 1. Keep the worktree and its pair log. Uncommitted files there are the refused
    turn's work; tell the next agent they exist. Skip step 0 of the manual loop.
 2. Continue the manual loop at `denied_role`, because its turn did not finish.
+   That holds even when its entry landed and `pair-log status` shows the other
+   role as `next`: the other role has nothing to work on yet. A navigator re-run
+   this way counts one extra alternation toward the cap; accept it.
    In-session agents run under this session's own permission checks.
 3. Drive every other PAIR story of this run the same way, without trying
    `pair-run` again.
