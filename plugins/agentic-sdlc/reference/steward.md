@@ -9,7 +9,7 @@ moves labels. Doing their work here would race their locks.
 **Repo facts**, read once per run with
 `node ${CLAUDE_PLUGIN_ROOT}/scripts/config.mjs get <key>`: `<base>` =
 `wave.base`, `<max>` = `steward.max_merges`, `<report>` = `steward.report`,
-plus `wave.human_critical`, `wave.test_paths`, `review.round_cap`,
+plus `wave.human_critical`, `debt.epic`, `wave.ops_label`, `wave.test_paths`, `review.round_cap`,
 `review.past_cap` and `review.soft_target`. `gh api` (REST) only, paged
 with `per_page=100&page=N`: cloud sessions block GraphQL.
 
@@ -18,7 +18,7 @@ with `per_page=100&page=N`: cloud sessions block GraphQL.
 
 ## 1. Read state
 
-Stop as soon as there is nothing to act on.
+With nothing to unblock or merge, go straight to §4.
 
 - The active wave epic (`wave:active`), the `Wave deferred ledger` Issue
   (`wave:ledger`) and the `Merge train — <base>` board Issue (`merge-train`,
@@ -145,22 +145,58 @@ resolved:` with a link to each (and any it could not resolve).
 Then run the wave `tick` once per run, not per merge, so merged briefs reach
 `phase:done` in the same pass.
 
-## 4. Log
+## 4. Close finished Issues
+
+GitHub closes only what a merged PR says `Closes`. Every run, after §3 and
+even when nothing merged, close what is finished and still open, at most 10:
+
+- **Epics:** `type:epic`, none of `wave`/`wave:ledger`/`merge-train`, not the
+  debt epic (`debt.epic`, the standing container for `type:tech-debt`
+  sub-issues: closing it would orphan later debt), at least one sub-issue, and
+  every sub-issue closed as `completed`, read and counted as in
+  `reference/wave.md` → `tick` step 6. This also covers epics whose last
+  sub-issue closed outside a wave.
+- **Issues a PR only referenced:** an Issue named by `Refs #N` or `Part of #N`
+  in a PR merged into `<base>` in the last 7 days. Never one labelled `brief`,
+  `wave:<n>`, `wave:queued`, `<ops label>` or any `phase:*`: the wave tick
+  owns briefs (`tick` 2.2/2.3, which sets `phase:build` between parts and
+  never `phase:done` on a `Part of`), and ops Issues close on recorded
+  evidence per `reference/wave.md` → Conventions. For any other Issue, close it
+  only when every item it asks for is shown done on `<base>`: read its body
+  and comments and check each item there. An item that is human-critical, or a
+  step outside the repo that no OWNER, MEMBER or COLLABORATOR comment records
+  as done, is not shown done: report it. Leave the Issue when any item is
+  unchecked or undone, an open PR names it, it carries `decision:needed` or
+  `wave:deferred`, or it was reopened after that merge.
+
+Comment with the evidence, then close as `completed`. When the code merged and
+something is still to do, report `open #n: <what is left>` and leave it. Post
+one `<!-- steward-open pr=<p> -->` comment on the Issue naming what is left,
+only when none for that `pr=<p>` exists yet. Report it again only on a change
+that is not the steward's own: a comment newer than the marker that does not
+carry it, a newer `labeled` or `reopened` event, or a newly merged PR that
+references the Issue (a new `pr=<p>`). Never compare `updated_at`: posting the
+marker moves it, so the Issue would look changed on every run. This, not the
+steward log's 50-row window, decides it. The cap of 10
+closes and the 7-day window are fixed, not config keys.
+
+## 5. Log
 
 One comment on the ledger Issue whose body starts `<!-- steward-log -->`,
 edited in place, newest first, last 50 rows:
 
 | time (UTC) | item | stall or merge | action | result | link |
 
-Every action in §2 and §3 gets a row. The same stall on the same item in two
+Every action in §2, §3 and §4 gets a row. The same stall on the same item in two
 runs in a row adds a `harness gap?` row with the likely cause: a gap is fixed
 at its source (a protocol by PR, a routine's settings), and loosening a gate
 needs the operator.
 
-## 5. Report
+## 6. Report
 
 One line per action, each with its link: `merged #n`, `decided #n: <option>`,
-`resumed #n`, `cleared <label> on #n`, `lifted needs-human on #n`, `started wave <N>`, `skipped #n:
+`resumed #n`, `cleared <label> on #n`,
+`closed #n: <evidence>`, `open #n: <what is left>`, `lifted needs-human on #n`, `started wave <N>`, `skipped #n:
 <condition>`, `needs-human #n: <question> (recommended: <option>)`, `gap:
 <what>`, `handoff #n round <k>`, `wave idle`. Then counts: open PRs, merge-ready, merged this run.
 When `review.soft_target` is set, add `past <soft_target> rounds: x of y, z%`:
