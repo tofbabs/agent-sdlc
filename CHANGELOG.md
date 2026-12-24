@@ -2,6 +2,19 @@
 
 Each entry says what a consuming project must do. Usually nothing.
 
+## [0.2.19](https://github.com/tofbabs/agent-sdlc/compare/v0.2.18...v0.2.19) (2026-12-24)
+
+
+### Features
+
+* **steward:** close finished Issues and epics that no Closes line catches ([#105](https://github.com/tofbabs/agent-sdlc/issues/105)) ([49b37ed](https://github.com/tofbabs/agent-sdlc/commit/49b37ed2c041ce67e2e44cb1fcc9facb763492c6))
+
+
+### Bug Fixes
+
+* **pair:** fall back to in-session pairs when headless turns are refused ([#107](https://github.com/tofbabs/agent-sdlc/issues/107)) ([9740ea7](https://github.com/tofbabs/agent-sdlc/commit/9740ea758736471f49e846fddef3673c3efc945b))
+* **steward:** do not let a stale merge-train board hold an approved PR ([#101](https://github.com/tofbabs/agent-sdlc/issues/101)) ([be086f1](https://github.com/tofbabs/agent-sdlc/commit/be086f146feeb0847906fbd992c2e8d4e74155fc))
+
 ## [0.2.18](https://github.com/tofbabs/agent-sdlc/compare/v0.2.17...v0.2.18) (2026-12-22)
 
 
