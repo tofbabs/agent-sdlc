@@ -48,7 +48,8 @@ grep -c '"denied_count":0,"denied_tools":\[\]' .agentic-sdlc/meter/pair-run-STOR
 # 1b. A turn with a permission denial records the count and tool name, never the
 #     denied command text.
 fresh
-FAKE_DENIAL=1 run >/dev/null 2>&1
+FAKE_DENIAL=1 run >/dev/null 2>&1; code=$?
+[ $code -eq 0 ] && ok "a denied call in a turn that still commits does not stop the loop" || bad "stray denial exited $code"
 line=$(grep '"role":"driver"' .agentic-sdlc/meter/pair-run-STORY-R.jsonl | head -1)
 grep -q '"denied_count":1,"denied_tools":\["Bash"\]' <<<"$line" \
   && ok "a denied turn's meter line carries the count and tool name" || bad "denial shape wrong: $line"
@@ -74,6 +75,27 @@ roles=$(grep -o '^## [0-9]*\. [a-z]*' backlog/pair/STORY-R/turns.md | awk '{prin
 fresh
 FAKE_DRIVER_SILENT=1 run >/dev/null 2>&1; code=$?
 [ $code -eq 5 ] && ok "a no-progress turn stops the loop" || bad "no-progress exited $code"
+
+# 4b. A turn refused its writes stops the loop for the in-session fallback, whether
+#     or not it managed to log: re-running it would only be refused again.
+for role in navigator driver; do
+  for how in logged silent; do
+    fresh
+    out=$(FAKE_REFUSED_ROLE=$role FAKE_REFUSED=$how run 2>/dev/null); code=$?
+    [ $code -eq 7 ] && grep -q "\"denied_role\": \"$role\"" <<<"$out" && grep -q '"Edit"' <<<"$out" \
+      && ok "refused $role ($how) exits 7 and names what was refused" || bad "refused $role ($how): code $code $out"
+  done
+done
+# Work that landed despite a refusal keeps its own exit: an unlogged commit resumes
+# on a re-run (5), and a recorded rejection carries on, here to the cap (4).
+while read -r role how want; do
+  fresh
+  out=$(FAKE_REFUSED_ROLE=$role FAKE_REFUSED=$how FAKE_COMPLETE_AT=99 run 2>/dev/null); code=$?
+  [ $code -eq $want ] && ok "refused $role ($how) exits $want, not 7" || bad "refused $role ($how): code $code $out"
+done <<'CASES'
+driver committed 5
+navigator rejected 4
+CASES
 
 # 5. The cap stops the loop before a 21st navigator turn.
 fresh

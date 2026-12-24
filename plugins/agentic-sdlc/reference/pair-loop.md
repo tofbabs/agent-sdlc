@@ -38,6 +38,8 @@ in the worktree; you make **one call per story**:
      4  cap      → split the story; do not raise the cap.
      5  a turn failed or made no progress (usage limit, crash) → read stderr,
                    fix the cause, re-run: it resumes at the role that is owed.
+     7  not permitted → this environment refuses headless turns the tools the story
+                   needs (JSON: `denied_role`, `denied_tools`) → HEADLESS REFUSED, below.
 ```
 
 Both roles run on Sonnet by default. The navigator is ~90% of a pair's cost
@@ -53,7 +55,25 @@ acceptEdits`) — is governed as before. Each turn's cost lands in
 `.agentic-sdlc/meter/pair-run-<STORY-ID>.jsonl`.
 
 Run the manual loop below **only** when `claude` is not on PATH or headless runs
-are not permitted in this environment.
+are not permitted in this environment (exit 7).
+
+### HEADLESS REFUSED — exit 7
+
+A permission refusal is not a failed build. Do not stop, do not re-run
+`pair-run`, and never widen permissions to get past it (`PAIR_RUN_CLAUDE_ARGS`,
+a settings edit): that choice is the human's. Instead:
+
+1. Keep the worktree and its pair log. Uncommitted files there are the refused
+   turn's work; tell the next agent they exist. Skip step 0 of the manual loop.
+2. Continue the manual loop at `denied_role`, because its turn did not finish.
+   That holds even when its entry landed and `pair-log status` shows the other
+   role as `next`: the other role has nothing to work on yet. A navigator re-run
+   this way counts one extra alternation toward the cap; accept it.
+   In-session agents run under this session's own permission checks.
+3. Drive every other PAIR story of this run the same way, without trying
+   `pair-run` again.
+4. An in-session agent is refused too → stop, and report the exact tool and
+   command refused. In a wave phase that is a failure (`reference/wave-phase.md` §4).
 
 ### Manual fallback
 
